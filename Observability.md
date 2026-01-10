@@ -2,22 +2,12 @@ _Owner: TBD | Last updated: 2026-01-09 | Status: Draft_
 
 # Observability
 
-## Purpose
-Logging, metrics, and tracing: what to check first when things break.
+## Status Indicators
+-   **Live Mode Pulse:** The GUI displays a pulsing indicator when it is successfully subscribed to the Redis `events/new_class` channel.
+-   **Connection Health:** The system monitors connections to Redis and MySQL. If the signal is lost, it alerts the user and degrades to "Offline Mode".
 
 ## Logging
-- Format: TBD
-- Where logs live: TBD
+-   **Unattended Pipeline:** Logs ingress events, processing times, and classification results.
+-   **Configuration Audit:** All configuration changes are logged with a "Diff" and Author in the Durable Store (MySQL/File) for forensic analysis.
 
-## Metrics
-- Key metrics: TBD
-- Dashboard link: TBD
-
-## Tracing (if applicable)
-- Tooling: TBD
-- How to find a trace: TBD
-
-## First checks
-1. TBD
-2. TBD
 

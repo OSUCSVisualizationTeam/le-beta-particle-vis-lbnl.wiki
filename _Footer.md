@@ -1,14 +1,9 @@
-**Owner:** TBD  
-**Last updated:** 2026-01-09  
-**Status:** Draft
+**Owner:** OSU Visualization Team  
+**Last updated:** 2026-01-10  
+**Status:** Active
 
 Single sources of truth (links only)
-- Requirements doc: https://example.com
-- Design doc: https://example.com
-- Project board: https://example.com
-- CI dashboard: https://example.com
-- Release artifacts: https://example.com
+- Requirements doc: [Requirements & Scope](<Requirements & Scope>)
+- Design doc: [System Design (with diagrams)](<System Design (with diagrams)>)
+- Project board: (Link to GitHub Project Board)
 
-Other links
-- Repo: https://example.com
-- Contact: https://example.com

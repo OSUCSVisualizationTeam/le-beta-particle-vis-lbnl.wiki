@@ -2,24 +2,29 @@ _Owner: TBD | Last updated: 2026-01-09 | Status: Draft_
 
 # API Spec
 
-## Purpose
-Define endpoints/contracts and provide example requests/responses.
+## Configuration Service
+Centralized REST API for managing system parameters.
 
-## Base URL(s)
-- Dev: TBD
-- Staging: TBD
-- Prod: TBD
+### `GET /config/{namespace}/{key}`
+-   **Purpose:** Retrieve a specific configuration value.
+-   **Example:** `GET /config/gui/default_colormap`
+-   **Response:** `{"value": "viridis", "version": 12}`
 
-## Authentication
-- TBD
+### `PUT /config/{namespace}/{key}`
+-   **Purpose:** Update a configuration value (triggers validation and Redis notification).
+-   **Request:** `{"value": 1.5}`
+-   **Response:** `{"status": "committed", "version": 13}`
 
-## Endpoints
-### `GET /tbd`
-- Purpose: TBD
-- Response: TBD
+## Model & Training Data Management
+Internal API for the "Human-in-the-loop" workflow.
 
-### `POST /tbd`
-- Purpose: TBD
-- Request: TBD
-- Response: TBD
+### `POST /classify`
+-   **Purpose:** Send a manually selected cluster array to a specific model for immediate classification.
+-   **Request:** `{"model": "CNN", "data": [[...], [...]]}`
+-   **Response:** `{"classification": "tritium", "confidence": 0.85}`
+
+### `POST /curate`
+-   **Purpose:** Export a verified event to the training dataset.
+-   **Request:** `{"cluster_id": 12345, "label": "muon", "notes": "Edge case"}`
+
 
