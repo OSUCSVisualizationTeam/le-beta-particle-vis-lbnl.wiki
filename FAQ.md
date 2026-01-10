@@ -1,4 +1,4 @@
-_Owner: TBD | Last updated: 2026-01-09 | Status: Draft_
+_Owner: OSU Visualization Team | Last updated: 2026-01-09 | Status: Draft_
 
 # FAQ
 
