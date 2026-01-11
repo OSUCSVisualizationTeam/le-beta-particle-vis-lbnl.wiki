@@ -9,37 +9,10 @@ This wiki is the **single source of truth** for the project.
 
 ## Description
 
-- The detection and quantitative analysis of tritium (3H), a low-energy
-beta emitter, is crucial for several mission-critical areas, including
-nuclear safeguards, environmental monitoring, and emergency response.
-Current high-sensitivity methods, such as liquid scintillation counting
-(LSC), require complex and impractical logistics, including chemical
-cocktails and observation at exceptionally low temperatures over months.
-These constraints render the gold-standard LSC methods impractical for
-field conditions where real-time, portable analysis is necessary.
-Scientists at the Applied Nuclear Physics Department of the Lawrence
-Berkley National Laboratory (LBNL) have demonstrated that charged
-coupled devices (CCDs), when combined with advanced deep learning, offer
-the sensitivity and background rejection needed to move detection out of
-the laboratory. This project is designed to bridge the gap from a
-static, research-level environment to a fully functional, portable, and
-real-time operational system. The core objective is to leverage LBNL's
-deep learning methods to enable the real-time visualization and
-discernment of beta, alpha, and muon particles in field conditions
-through a Graphical User Interface (GUI) running on a portable computer.
-The goal of this project is to create an interactive visual analysis
-tool that empowers scientists to directly explore and experiment with
-raw CCD data. By providing them with tools to filter, inspect, and
-process the data visually, they can gain the crucial insights needed to
-design and refine more effective machine learning models for classifying
-particle interactions. While our immediate focus is to perfect tritium
-detection, the system is fundamentally a flexible discovery platform,
-enabling the team to look beyond this initial goal and potentially
-uncover a whole universe of other signals and phenomena hidden within
-the data.
+- Building on existing deep learning research from Lawrence Berkeley National Laboratory (LBNL), this project addresses the logistical challenges of traditional radiation detection. The core goal is to create an interactive visual analysis tool that empowers scientists to accelerate discovery and improve machine learning (ML) models. The system will provide a Graphical User Interface (GUI) to directly explore, filter, and experiment with raw Charge-Coupled Device (CCD) data. This visual-first approach facilitates the insights needed to design and refine more effective ML classifiers for particle interactions. While the initial focus is on enhancing tritium detection, the solution is fundamentally a flexible discovery platform, designed to uncover a broad range of phenomena hidden within the data and bridge the gap between research and a real-time, portable detection system.
 
     </td>
-    <td align="right">
+    <td width="256px">
       <img src="vizteam.png" alt="OSU Visualization Team" width="256px">
     </td>
   </tr>
