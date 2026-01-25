@@ -1,4 +1,4 @@
-_Owner: OSU Visualization Team | Last updated: 2026-01-09 | Status: Draft_
+_Owner: OSU Visualization Team | Last updated: 2026-01-25 | Status: Draft_
 
 # Decision Log (short design notes)
 
@@ -63,4 +63,9 @@ _Owner: OSU Visualization Team | Last updated: 2026-01-09 | Status: Draft_
    * Decision: We moved the "Open File" control from the specific View to a global Menu Bar in MainWindow.
    * Reasoning: This adheres to standard desktop application UX patterns. Global actions (like opening a file) belong in the application shell, while the Views should focus on
      displaying and manipulating that loaded data.
+
+### **Date:** 2026-01-25
+  1. Python Version Normalization
+   * Decision: Adopt Python 3.10 as the project-wide standard.
+   * Reasoning: Normalizing to Python 3.10 aligns the development environment with LBNL's codebase and ensures full compatibility with their provided libraries (e.g., `mlccd_models`). This standard is reflected in the updated `environment.yml` and the GitHub actions workflow.
 
