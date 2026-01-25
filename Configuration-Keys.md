@@ -1,5 +1,3 @@
-# Configuration Keys
-
 This document serves as the authoritative registry for all configuration keys used in the application. It maps the namespace, key name, expected values, and purpose of each setting managed by the Configuration Service.
 
 | Namespace | Key | Type | Default Value | Description |
