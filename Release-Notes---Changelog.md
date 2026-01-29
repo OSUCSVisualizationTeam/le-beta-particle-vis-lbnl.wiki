@@ -25,3 +25,6 @@ _Owner: OSU Visualization Team | Last updated: 2026-01-27 | Status: Draft_
     -   Added `ConfigurationKeys.md` registry.
     -   Established Architecture Decision Records (ADR-001: Unified Range Control).
     -   Updated CI workflows to support Python 3.10 and headless execution.
+
+-   **Upstream Contributions:**
+    -   Submitted [MR #10](https://gitlab.com/lbl-anp/mlccd/mlccd_models/-/merge_requests/10) to LBNL's `mlccd_models` repository to resolve circular imports and fix missing dependencies (`pandas`, `h5py`, `energyflow`, etc.), improving stability for downstream consumers.
