@@ -23,4 +23,4 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:inspector** | `histogram_bins` | Integer | `50` | Number of bins to use when generating energy distribution histograms for selected events. |
 | **gui:export** | `default_path` | String | `~/Data` | Default file system path presented in the "Save As" dialog. |
 | **gui:export** | `image_format` | String | `png` | Preferred file format for exporting plots and images. |
-| **pipeline:ingress** | `polling_location` | String | `png` | File path on local system to poll for new FITS data|
+| **pipeline:ingress** | `polling_location` | String | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data|
