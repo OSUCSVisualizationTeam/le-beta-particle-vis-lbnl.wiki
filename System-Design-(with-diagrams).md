@@ -42,7 +42,7 @@ The system is a modular, service-oriented desktop application separating automat
 
 ## Key assumptions
 -   **Data Contract:** `CCDData` class (from LBNL) is the standard for data structures.
--   **Hardware:** Pipeline runs on a server (Linux); GUI runs on a standard desktop (Mac/Win/Linux).
+-   **Hardware:** Pipeline DB runs on a server (Linux); GUI runs on a standard desktop (Mac/Win/Linux); Ingress Polling runs behind application.
 -   **Network:** GUI has connectivity to Redis and MySQL services.
 
 
