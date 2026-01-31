@@ -21,10 +21,7 @@ Stores isolated event data.
 -   **classificationCNN:** Confidence score from CNN model.
 -   **classificationNRG:** Confidence score from Energyflow model.
 -   **classificationBDT:** Confidence score from Boosted Decision Tree.
-
-### `tritium_candidates`
-High-confidence subset (e.g., > 0.75 probability).
--   **clusterID:** FK reference to `clusters`.
+-   **pixelCount:** Total number of pixels in the cluster.
 
 ## Configuration Schema
 Configuration uses a hierarchical namespace key-value structure, validated by JSON Schema.
