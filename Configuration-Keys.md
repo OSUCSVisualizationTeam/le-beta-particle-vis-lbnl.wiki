@@ -2,7 +2,7 @@ This document serves as the authoritative registry for all configuration keys us
 
 | Namespace | Key | Type | Default Value | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **global:db** | `connection_string` | String | `mysql://localhost/le_beta_vis` | Database connection URI for the Event Persistence Service. |
+| **global:db** | `connection_string` | String | `mysql://localhost/mlccd_vis` | Database connection URI for the Event Persistence Service. |
 | **global:redis** | `host` | String | `localhost` | Hostname of the Redis server used for Pub/Sub messaging. |
 | **global:redis** | `port` | Integer | `6379` | Port number of the Redis server. |
 | **global:redis** | `channel_events` | String | `events/new_class` | Redis channel name for broadcasting new classification events. |
