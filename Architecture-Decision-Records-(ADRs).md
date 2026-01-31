@@ -10,7 +10,7 @@ _Owner: OSU Visualization Team | Last updated: 2026-01-25 | Status: Accepted_
 - **Consequences:** 
     *   **Pros:** Significantly improved slider precision (longer track), better UX by visually linking color to value, and freed-up space in the Right Sidebar.
     *   **Cons:** Reduces horizontal image space by 50px (negligible). Requires implementing a custom composite widget.
-
+-------------------------------------------------------------------------------------------------------------------------------------------
 - **ADR ID:** ADR-0002
 - **Date:** 2026-01-31
 - **Owner:** Troy Rice
