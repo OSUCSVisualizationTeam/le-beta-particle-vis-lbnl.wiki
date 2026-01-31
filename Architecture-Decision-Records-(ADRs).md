@@ -10,3 +10,12 @@ _Owner: OSU Visualization Team | Last updated: 2026-01-25 | Status: Accepted_
 - **Consequences:** 
     *   **Pros:** Significantly improved slider precision (longer track), better UX by visually linking color to value, and freed-up space in the Right Sidebar.
     *   **Cons:** Reduces horizontal image space by 50px (negligible). Requires implementing a custom composite widget.
+
+- **ADR ID:** ADR-0002
+- **Date:** 2026-01-31
+- **Owner:** Troy Rice
+- **Context:** The initial configuration service design had a database connection string, but no values for username or password. It also did not include a pipeline configuration value for the directory or location to poll for new files generated.
+- **Decision:** We will add in three keys to the configuration service, global:db:username, global:db:password, and pipeline:ingress:polling_location to allow for easily configurable values for each documented in the wiki. 
+- **Consequences:** 
+    *   **Pros:** Ease of modification and retrievability of key database login values and ingress pipeline polling locations. 
+    *   **Cons:** Added security functionality needed to protect database login and details. 
