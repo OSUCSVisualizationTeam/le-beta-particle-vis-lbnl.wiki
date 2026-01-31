@@ -7,6 +7,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **global:redis** | `port` | Integer | `6379` | Port number of the Redis server. |
 | **global:redis** | `channel_events` | String | `events/new_class` | Redis channel name for broadcasting new classification events. |
 | **global:physics** | `kev_conversion` | Float | `1.02857e-5` | Constant factor to convert raw charge values (ADU) to energy (keV). Depends on sensor hardware. |
+| **global:physics** | `ped_width` | Integer | `1400` | Number of ADC channels on the physical CCD
 | **gui:raw_analysis** | `default_colormap` | String | `viridis` | Initial colormap applied when opening a new FITS file. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
 | **gui:raw_analysis** | `vis_range_min` | Float | `0.0` | Lower bound (in keV) for visualization thresholding. Values below this are clipped. Shared by Main View and Mosaic View. |
 | **gui:raw_analysis** | `vis_range_max` | Float | `20.0` | Upper bound (in keV) for visualization thresholding. Values above this are clipped or normalized. Shared by Main View and Mosaic View. |
