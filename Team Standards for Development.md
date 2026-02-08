@@ -7,7 +7,8 @@ _Owner: OSU Visualization Team | Last updated: 2026-01-09 | Status: Draft_
 -   **Framework:** PySide6 (LGPL) for GUI.
 -   **Architecture:** Model-View-ViewModel (MVVM) pattern to separate logic from UI.
 -   **Data Structures:** Inherit from LBNL's `CCDData` class for data models.
--   **Style:** Follow standard Python PEP-8 conventions (implied).
+-   **Detailed Conventions:** Refer to the [Coding Style Guide](<Coding Style Guide>) for naming, documentation, and infrastructure script standards.
+-   **Style:** Follow standard Python PEP-8 conventions.
 
 ## Testing Plan
 -   **Unit Testing:** Each module/class tested in isolation.

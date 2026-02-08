@@ -6,6 +6,7 @@
 ## Required
 - [Project Overview & Goals](<Project Overview & Goals>)
 - [Team Standards for Development](<Team Standards for Development>)
+- [Coding Style Guide](<Coding Style Guide>)
 - [Requirements & Scope](<Requirements & Scope>)
 - [System Design (with diagrams)](<System Design (with diagrams)>)
 - [Developer Setup & Project Conventions](<Developer Setup & Project Conventions>)
