@@ -29,7 +29,7 @@ This wiki is the **single source of truth** for the project.
 - [Demo Scripts](<Demo Scripts>) – step-by-step flows for sprint demos & final presentation.
 - [Deployment Guide](<Deployment Guide>) – prod/staging setup, environment variables, provisioning steps.
 - [User Guide](<User Guide>) – user guide and walkthrough.
-- [Coding Style Guide](<Coding Style Guide>)
+- [Coding Style Guide](<Coding Style Guide>) - team style guide
 - [How it Works](<How it Works>) – Details on the ideas behind the code.
 - [GenAI Usage Log & Citations](<GenAI Usage Log & Citations>) – how AI was used, prompts/summaries, attributions (matches course policy).
 - [Handoff & Future Work](<Handoff & Future Work>) – known gaps, next steps, wishlist, lessons learned.
