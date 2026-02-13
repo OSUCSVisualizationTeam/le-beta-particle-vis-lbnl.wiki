@@ -19,3 +19,15 @@ _Owner: OSU Visualization Team | Last updated: 2026-01-25 | Status: Accepted_
 - **Consequences:** 
     *   **Pros:** Ease of modification and retrievability of key database login values and ingress pipeline polling locations. 
     *   **Cons:** Added security functionality needed to protect database login and details. 
+-------------------------------------------------------------------------------------------------------------------------------------------
+- **ADR ID:** ADR-0003
+- **Date:** 2026-02-12
+- **Owner:** Juan Guerrero
+- **Context:** Issue #42 suggested using arrow keys for adjusting magnification factor. However, during implementation, it was determined that "pixel-perfect inspection" (the tool's primary goal) is difficult using only mouse movement, especially for high-resolution CCD data where single-pixel precision is required to read specific keV values.
+- **Decision:**
+    - **Arrow Keys:** Reassigned to **Fine Positioning (Nudging)**. Each press moves the magnifier center by one raw pixel (configurable via `magnifier_move_step`).
+    - **Magnification Factor:** Exclusively controlled by the **Scroll Wheel** and **+/- keys**.
+    - **On-Screen Hints:** Added an optional overlay within the magnifier to display these shortcuts, ensuring discoverability without requiring external documentation.
+- **Consequences:**
+    - **Pros:** Users can precisely target a single pixel for energy analysis; significantly improved precision compared to mouse-only movement.
+    - **Cons:** Deviates from the initial ticket's suggested mapping for arrow keys.
