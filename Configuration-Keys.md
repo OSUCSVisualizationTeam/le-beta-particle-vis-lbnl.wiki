@@ -21,6 +21,8 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `magnifier_min_factor` | Float | `1.0` | Minimum allowed magnification factor for the magnifier tool. |
 | **gui:raw_analysis** | `magnifier_max_factor` | Float | `100.0` | Maximum allowed magnification factor for the magnifier tool. |
 | **gui:raw_analysis** | `magnifier_factor_step` | Float | `0.5` | Increment/decrement step when adjusting magnification via scroll wheel or keyboard. |
+| **gui:raw_analysis** | `magnifier_move_step` | Integer | `1` | Pixel step size when moving the magnifier with arrow keys. |
+| **gui:raw_analysis** | `show_tool_hints` | Boolean | `true` | Show inline usage hints on interactive tools (e.g., magnifier keyboard shortcuts). |
 | **gui:window** | `default_width` | Integer | `1024` | Default initial width of the application window. |
 | **gui:window** | `default_height` | Integer | `700` | Default initial height of the application window. |
 | **gui:mosaic** | `height` | Integer | `130` | Fixed height (in pixels) of the Mosaic View container strip. |
@@ -32,4 +34,4 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:inspector** | `histogram_bins` | Integer | `50` | Number of bins to use when generating energy distribution histograms for selected events. |
 | **gui:export** | `default_path` | String | `~/Data` | Default file system path presented in the "Save As" dialog. |
 | **gui:export** | `image_format` | String | `png` | Preferred file format for exporting plots and images. |
-| **pipeline:ingress** | `polling_location` | String | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data |
+| **pipeline:ingress** | `polling_location` | String | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data|
