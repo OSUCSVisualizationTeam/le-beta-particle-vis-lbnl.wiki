@@ -9,6 +9,7 @@
 - [Coding Style Guide](<Coding Style Guide>)
 - [Requirements & Scope](<Requirements & Scope>)
 - [System Design (with diagrams)](<System Design (with diagrams)>)
+- [Frontend Design](<Frontend-Design>)
 - [Developer Setup & Project Conventions](<Developer Setup & Project Conventions>)
 - [Decision Log (short design notes)](<Decision Log (short design notes)>)
 - [Release Plan & Notes (milestones/demos)](<Release Plan & Notes (milestones - demos)>)
