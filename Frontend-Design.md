@@ -8,13 +8,13 @@ callbacks and marshal updates to the Qt main thread with
 
 | Document | Description |
 |---|---|
-| [Mosaic View](Front-Design-Mosaic-View.md) | HDU thumbnail strip navigation |
-| [Colormapping](Front-Design-Colormapping.md) | FITS-to-RGB rendering pipeline |
-| [Pointer Tool](Front-Design-Pointer-Tool.md) | Pan & pixel inspection |
-| [Magnifier Tool](Front-Design-Magnifier-Tool.md) | Raw pixel magnification overlay |
-| [Zoom Controls](Front-Design-Zoom-Controls.md) | Scale in / out / reset |
-| [Vertical Range Control](Front-Design-Vertical-Range-Control.md) | Unified energy threshold slider |
-| [ViewModel Interactions](Front-Design-ViewModel-Interactions.md) | MVVM coordination, async rendering, and placeholder code |
+| [Mosaic View](<Front-Design-Mosaic-View>) | HDU thumbnail strip navigation |
+| [Colormapping](<Front-Design-Colormapping>) | FITS-to-RGB rendering pipeline |
+| [Pointer Tool](<Front-Design-Pointer-Tool>) | Pan & pixel inspection |
+| [Magnifier Tool](<Front-Design-Magnifier-Tool>) | Raw pixel magnification overlay |
+| [Zoom Controls](<Front-Design-Zoom-Controls>) | Scale in / out / reset |
+| [Vertical Range Control](<Front-Design-Vertical-Range-Control>) | Unified energy threshold slider |
+| [ViewModel Interactions](<Front-Design-ViewModel-Interactions>) | MVVM coordination, async rendering, and placeholder code |
 
-**See also:** [Configuration Keys](Configuration-Keys.md) for the full
+**See also:** [Configuration Keys](<Configuration-Keys.md>) for the full
 configuration key registry.
