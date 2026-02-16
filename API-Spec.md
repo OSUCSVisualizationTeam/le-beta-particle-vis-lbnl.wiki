@@ -18,6 +18,11 @@ Centralized REST API for managing system parameters.
 ## Model & Training Data Management
 Internal API for the "Human-in-the-loop" workflow.
 
+### `POST /classifyall`
+-   **Purpose:** Send a manually selected cluster array to a specific model for immediate classification.
+-   **Request:** `{"id": "CNN", "data": [[...], [...]]}`
+-   **Response:** `{"CNN": "0.5", "NRG": 0.85, "BDT": 0.75}`
+
 ### `POST /classify`
 -   **Purpose:** Send a manually selected cluster array to a specific model for immediate classification.
 -   **Request:** `{"model": "CNN", "data": [[...], [...]]}`
