@@ -7,6 +7,7 @@ Project-specific terms and abbreviations.
 
 | Term | Meaning |
 |------|---------|
+| **ADU (Analog-Digital Unit)** | The raw arbitrary value each pixel has in an HDU |
 | **Asynchronous Execution** | Running long tasks (image processing) in background threads to keep the UI responsive. |
 | **CCD (Charge-Coupled Device)** | High-precision imaging sensor converting particle energy into pixel charge. |
 | **Classification** | Assigning a label (e.g., "tritium", "muon") to an event using ML models. |
