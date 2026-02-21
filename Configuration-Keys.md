@@ -6,7 +6,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **global:db** | `password` | String | `root` | Password for database connection. |
 | **global:db** | `username` | String | `root` | Username for database connection. |
 | **global:physics** | `kev_conversion` | Float | `1.02857e-5` | Constant factor to convert raw charge values (ADU) to energy (keV). Depends on sensor hardware. |
-| **global:physics** | `ped_width` | Integer | `1400` | Number of ADC channels on the physical CCD |
+| **global:physics** | `ped_width` | Integer | `1400` | Pedestal width (background noise level in ADU) used as the base for sigma-threshold clustering. |
 | **global:redis** | `channel_events` | String | `events/new_class` | Redis channel name for broadcasting new classification events. |
 | **global:redis** | `host` | String | `localhost` | Hostname of the Redis server used for Pub/Sub messaging. |
 | **global:redis** | `port` | Integer | `6379` | Port number of the Redis server. |
@@ -21,7 +21,9 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:mosaic** | `thumbnail_height` | Integer | `100` | Height (in pixels) of the individual thumbnail images inside the strip. Width is calculated dynamically. |
 | **gui:raw_analysis** | `box_select_border_width` | Integer | `2` | Border width (in pixels) for the box selection ROI rectangle. |
 | **gui:raw_analysis** | `box_select_color` | String | `#00BFFF` | CSS color for the box selection ROI rectangle border and fill. |
+| **gui:raw_analysis** | `cluster_extractor_method` | Enum (Str) | `lbnl_classical` | Backend algorithm for cluster extraction. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `optimal_classical`. |
 | **gui:raw_analysis** | `clustering_threshold` | Float | `4.0` | Signal-to-noise ratio (sigma multiplier) used for identifying event clusters. |
+| **gui:raw_analysis** | `clustering_timeout_seconds` | Integer | `300` | Maximum time (in seconds) before a running cluster extraction is aborted. A warning dialog is shown on timeout. |
 | **gui:raw_analysis** | `default_colormap` | String | `viridis` | Initial colormap applied when opening a new FITS file. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
 | **gui:raw_analysis** | `filter_gaussian_sigma` | Float | `1.5` | Sigma (radius) value for the interactive Gaussian blur filter. |
 | **gui:raw_analysis** | `magnifier_default_factor` | Float | `3.0` | Initial magnification factor when the magnifier tool is activated. |
