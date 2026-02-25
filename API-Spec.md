@@ -84,6 +84,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
 
        Retrieval of fits (Will take values for these and return fits details that match from database):
        {"Action": "Retrieval",
+        "fits_id": int,
         "date": datetime,
         "minimum": float,
         "maximum": float,
