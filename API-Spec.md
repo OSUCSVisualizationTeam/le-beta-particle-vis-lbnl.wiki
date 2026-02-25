@@ -39,7 +39,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
 - **Purpose:** Takes an input cluster JSON from the file_processing or frontend and stores it in the database.
 - **Requests:** 
        Storage of Cluster:
-       `{"Action": "Storage",
+       {"Action": "Storage",
         "data": np.ndarray,
         "sigmaX": float,
         "sigmaY": float,
@@ -48,10 +48,10 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "fits_id": int,
         "cnn_classification": float,
         "nrg_classification": float,
-        "bdt_classification": float}`
+        "bdt_classification": float}
 
        Retrieval of Cluster/s (Will take values for these and return clusters that match from database):
-       `{"Action": "Retrieval",
+       {"Action": "Retrieval",
         "cluster_id": int, 
         "data": np.ndarray,
         "sigmaX": float,
@@ -61,55 +61,55 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "fits_id": int,
         "cnn_classification": float,
         "nrg_classification": float,
-        "bdt_classification": float}`
+        "bdt_classification": float}
 
 - **Response**
     Storage of Cluster:
-    `{"result": "success", "cluster_id": int}`
-    `{"result": "failure", "cluster_id": None, "error": str}`
+    {"result": "success", "cluster_id": int}
+    {"result": "failure", "cluster_id": None, "error": str}
 
     Retrieval of Cluster:
-    `{"result": "success", "clusters": [Cluster objects]}`
-    `{"result": "failure", "clusters": None}`
+    {"result": "success", "clusters": [Cluster objects]}
+    {"result": "failure", "clusters": None}
 
 ### fits_socket - `ipc:///tmp/EPCFits.ipc`
 - **Purpose:** Takes an input .fits JSON from the file_processing or frontend and stores it in the database.
 - **Requests:** 
        Storage of fits:
-       `{"Action": "Storage",
+       {"Action": "Storage",
         "date": datetime,
         "minimum": float,
         "maximum": float,
-        "exposure_time": datetime}`
+        "exposure_time": datetime}
 
        Retrieval of fits (Will take values for these and return fits details that match from database):
-       `{"Action": "Retrieval",
+       {"Action": "Retrieval",
         "date": datetime,
         "minimum": float,
         "maximum": float,
-        "exposure_time": datetime}`
+        "exposure_time": datetime}
 
 - **Response**
     Storage of fits:
-    `{"result": "success", "fits_id": int}`
-    `{"result": "failure", "fits_id": None, "error": str}`
+    {"result": "success", "fits_id": int}
+    {"result": "failure", "fits_id": None, "error": str}
 
     Retrieval of fits:
-    `{"result": "success", "clusters": [fits objects]}`
-    `{"result": "failure", "clusters": None}`
+    {"result": "success", "clusters": [fits objects]}
+    {"result": "failure", "clusters": None}
 
 ### command_socket - `ipc:///tmp/EPCCommand.ipc`
 - **Purpose:** Takes input commands to start, stop, or kill the service.
 - **Requests:** 
-       Kill server: `{"Command": "Kill"}`
+       Kill server: {"Command": "Kill"}
 
-       Stop (pause) server: `{"Command": "Stop"}`
+       Stop (pause) server: {"Command": "Stop"}
 
-       Start (resume) server: `{"Command": "Start"}`
+       Start (resume) server: {"Command": "Start"}
 
 - **Response**
-       Kill server: `EPS Stops`
+       Kill server: EPS Stops
 
-       Stop (pause) server: `{"Action": "Server stopped"}`
+       Stop (pause) server: {"Action": "Server stopped"}
 
-       Start (resume) server: `{"Action": "Server started"}`
+       Start (resume) server: {"Action": "Server started"}
