@@ -70,7 +70,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
 
     Retrieval of Cluster:
     {"result": "success", "clusters": [Cluster objects]}
-    {"result": "failure", "clusters": None}
+    {"result": "failure", "clusters": None, "error": str}
 
 ### fits_socket - `ipc:///tmp/EPCFits.ipc`
 - **Purpose:** Takes an input .fits JSON from the file_processing or frontend and stores it in the database.
@@ -96,8 +96,8 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
     {"result": "failure", "fits_id": None, "error": str}
 
     Retrieval of fits:
-    {"result": "success", "clusters": [fits objects]}
-    {"result": "failure", "clusters": None}
+    {"result": "success", "fits": [fits objects]}
+    {"result": "failure", "fits": None, "error": str}
 
 ### command_socket - `ipc:///tmp/EPCCommand.ipc`
 - **Purpose:** Takes input commands to start, stop, or kill the service.
