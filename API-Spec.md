@@ -46,9 +46,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "total_energy": float,
         "total_pixels": int,
         "fits_id": int,
-        "cnn_classification": float,
-        "nrg_classification": float,
-        "bdt_classification": float}
+        "classification": string}
 
        Retrieval of Cluster/s (Will take values for these and return clusters that match from database):
        {"Action": "Retrieval",
@@ -59,9 +57,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "total_energy": float,
         "total_pixels": int,
         "fits_id": int,
-        "cnn_classification": float,
-        "nrg_classification": float,
-        "bdt_classification": float}
+        "classification": string}
 
 - **Response**
     Storage of Cluster:
