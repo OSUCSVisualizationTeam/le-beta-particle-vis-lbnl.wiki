@@ -41,6 +41,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
        Storage of Cluster:
        {"Action": "Storage",
         "data": np.ndarray,
+        "bounding_box": BoundingBox,
         "sigmaX": float,
         "sigmaY": float,
         "total_energy": float,
@@ -52,6 +53,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
        {"Action": "Retrieval",
         "cluster_id": int, 
         "data": np.ndarray,
+        "bounding_box": BoundingBox,
         "sigmaX": float,
         "sigmaY": float,
         "total_energy": float,
