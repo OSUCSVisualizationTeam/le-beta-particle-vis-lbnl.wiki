@@ -92,6 +92,15 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "maximum": float,
         "exposure_time": datetime}
 
+       Retrieval of clusters (Will take values for these and return all clusters that are in the matched fits files):
+       {"Action": Clusters",
+        "fits_id": int,
+        "filename": str,
+        "date": datetime,
+        "minimum": float,
+        "maximum": float,
+        "exposure_time": datetime}
+
 - **Response**
     Storage of fits:
     {"result": "success", "fits_id": int}
@@ -100,6 +109,10 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
     Retrieval of fits:
     {"result": "success", "fits": [fits objects]}
     {"result": "failure", "fits": None, "error": str}
+
+    Retrieval of clusters from fits file:
+    {"result": "success", "clusters": [Cluster objects]}
+    {"result": "failure", "clusters": None, "error": str}
 
 ### command_socket - `ipc:///tmp/EPCCommand.ipc`
 - **Purpose:** Takes input commands to start, stop, or kill the service.
