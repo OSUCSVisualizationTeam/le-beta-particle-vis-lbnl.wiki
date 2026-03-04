@@ -79,11 +79,24 @@ The `ScalingFunction` enum (`interface.py`):
 | `LOG` | `log1p(x) / log1p(max)` |
 | `SQRT` | `sqrt(x) / sqrt(max)` |
 
-## Gradient Pixmap
+## Gradient Generation
 
-`generate_gradient_pixmap(name, width=20, height=256)` creates a vertical
-colormap ramp as a `QPixmap`. It is used by `VerticalRangeControl`'s
-`GradientBar` to render the legend alongside the range slider.
+### `generate_gradient_array(name, vmin_ratio=0.0, vmax_ratio=1.0, width=20, height=256)`
+
+Pure NumPy + cv2 function that returns an `(height, width, 3)` RGB `uint8`
+array. The full colormap is compressed into the `[vmin_ratio, vmax_ratio]`
+band. Rows outside the band are filled with the respective end-cap color.
+
+- **Degenerate case:** when `vmin_ratio ≈ vmax_ratio`, the entire array is
+  filled with the single color at that ratio.
+- Ratios are clamped to `[0, 1]` and swapped if inverted.
+
+### `generate_gradient_pixmap(name, vmin_ratio=0.0, vmax_ratio=1.0, width=20, height=256)`
+
+Delegates to `generate_gradient_array` for the pixel data, then wraps the
+result in a `QPixmap` (PySide6 imported lazily). Used by
+`VerticalRangeControl`'s `GradientBar` to render the legend alongside the
+range slider.
 
 ## Configuration Keys
 

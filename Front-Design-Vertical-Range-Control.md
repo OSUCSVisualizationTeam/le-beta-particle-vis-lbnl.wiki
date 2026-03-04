@@ -34,6 +34,7 @@ with a transparent background.
 sequenceDiagram
     participant Slider as QRangeSlider
     participant VRC as VerticalRangeControl
+    participant GB as GradientBar
     participant RDV as RawDataView
     participant VM as RawDataViewModel
 
@@ -43,6 +44,8 @@ sequenceDiagram
     VRC->>VRC: Block spinbox signals
     VRC->>VRC: Sync spinbox values
     VRC->>VRC: Unblock spinbox signals
+    VRC->>GB: updateRatios(vmin_ratio, vmax_ratio)
+    GB->>GB: _updatePixmap()
     VRC-->>RDV: rangeChanged(vmin, vmax) signal
     RDV->>VM: setVisualizationRange(vmin, vmax)
     VM->>VM: _request_render()
@@ -54,6 +57,7 @@ sequenceDiagram
 sequenceDiagram
     participant SpinBox as QDoubleSpinBox
     participant VRC as VerticalRangeControl
+    participant GB as GradientBar
     participant RDV as RawDataView
     participant VM as RawDataViewModel
 
@@ -63,6 +67,8 @@ sequenceDiagram
     VRC->>VRC: Block slider signals
     VRC->>VRC: Sync slider positions (_to_slider)
     VRC->>VRC: Unblock slider signals
+    VRC->>GB: updateRatios(vmin_ratio, vmax_ratio)
+    GB->>GB: _updatePixmap()
     VRC-->>RDV: rangeChanged(vmin, vmax) signal
     RDV->>VM: setVisualizationRange(vmin, vmax)
     VM->>VM: _request_render()
@@ -89,6 +95,24 @@ floats and integer slider positions using 1000 discrete steps (configurable):
 An event filter on the slider intercepts `MouseMove` events. It computes the
 float keV value from the cursor's vertical position and shows a styled HTML
 tooltip via `QToolTip.showText()`.
+
+## Dynamic Gradient Compression
+
+**Issue:** [#90](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/90)
+
+The `GradientBar` compresses the full colormap between the two slider handles.
+Regions above the upper handle are filled with the top-end color; regions below
+the lower handle are filled with the bottom-end color.
+
+`VerticalRangeControl._updateGradientRatios()` converts the current spinbox
+values to 0-1 ratios relative to the absolute range and calls
+`GradientBar.updateRatios(vmin_ratio, vmax_ratio)`.  This helper is invoked
+from `_onSliderChanged`, `_onSpinBoxChanged`, and `setValues` so the gradient
+stays in sync with every user or programmatic change.
+
+Under the hood, `GradientBar._updatePixmap()` delegates to
+`generate_gradient_pixmap()` which in turn calls `generate_gradient_array()`
+(pure NumPy + cv2, no Qt) — see [colormapping.md](<Front-Design-Colormapping>) for details.
 
 ## Configuration Keys
 

@@ -1,25 +1,31 @@
-# Box Select Tool
+# ROI Tool (Box Select)
 
-**Issue:** [#33](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/33)
+**Issue:** [#33](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/33), [#74](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/74)
 **Source files:** `widgets/CaptureGraphicsView.py`, `widgets/BoxSelectionGraphicsItem.py`, `viewmodels/RawDataViewModel.py`, `views/RawDataView.py`, `common/RoiRect.py`
 
 ## Overview
 
-The Box Select tool lets users draw a rectangular Region of Interest (ROI) on
-the capture image. The resulting rectangle feeds into the cluster extraction
-pipeline, which runs asynchronous sigma-threshold analysis on the selected
-region. Only one ROI is active at a time; drawing a new one replaces the
-previous selection.
+The ROI tool is the default interaction tool. It combines four behaviors:
+
+1. **Pan** — left-drag scrolls the viewport (trackpad-friendly default)
+2. **ROI selection** — Shift+left-drag draws a rectangular Region of Interest
+3. **Hover inspect** — hover (no button) shows pixel coordinates and keV value in the status bar
+4. **Scroll-wheel panning** — scroll wheel pans vertically; Shift+scroll pans horizontally
+
+The resulting ROI rectangle feeds into the cluster extraction pipeline, which
+runs asynchronous sigma-threshold analysis on the selected region. Only one ROI
+is active at a time; drawing a new one replaces the previous selection.
 
 ## Cursor Behaviour
 
 | State | Cursor | Trigger |
 |---|---|---|
-| Idle | `ArrowCursor` | Tool activated, no drag in progress |
-| Dragging | `SizeAllCursor` | Left mouse button pressed and held |
-| Released | `ArrowCursor` | Left mouse button released |
+| Idle / hover | `ArrowCursor` | Tool activated, no drag in progress |
+| ROI dragging | `SizeAllCursor` | Shift+left mouse button pressed and held |
+| Panning | `ClosedHandCursor` | Left mouse button pressed and held (no Shift) |
+| Released | `ArrowCursor` | Mouse button released |
 
-## Drawing Interaction
+## Drawing Interaction (ROI Selection)
 
 ```mermaid
 sequenceDiagram
@@ -29,7 +35,7 @@ sequenceDiagram
     participant VM as RawDataViewModel
     participant BSI as BoxSelectionGraphicsItem
 
-    User->>CGV: mousePressEvent (left button)
+    User->>CGV: mousePressEvent (Shift+left button)
     CGV->>CGV: Store _boxSelectStart, set SizeAllCursor
 
     loop While dragging
@@ -41,7 +47,7 @@ sequenceDiagram
 
     User->>CGV: mouseReleaseEvent
     CGV->>CGV: Compute top/left/bottom/right from start & end
-    CGV->>CGV: Reset drag state, restore ArrowCursor
+    CGV->>CGV: Reset drag state, restore OpenHandCursor
     CGV-->>RDV: boxSelectionCompleted(top, left, bottom, right)
     RDV->>VM: clearRois()
     RDV->>VM: addRoi(top, left, bottom, right)
@@ -50,13 +56,87 @@ sequenceDiagram
     RDV->>BSI: setRect(top, left, bottom, right)
 ```
 
-If the drag area is zero-size (click without dragging), `boxSelectClicked` is
+If the drag area is zero-size (Shift+click without dragging), `boxSelectClicked` is
 emitted instead.
+
+## Left-Click Pan
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant CGV as CaptureGraphicsView
+    participant SB as QScrollBars
+
+    User->>CGV: mousePressEvent (left button, no Shift)
+    CGV->>CGV: Store _panStart + _panOrigin, set ClosedHandCursor
+
+    loop While dragging
+        User->>CGV: mouseMoveEvent
+        CGV->>CGV: Compute delta from _panStart
+        CGV->>SB: horizontalScrollBar.setValue(current - dx)
+        CGV->>SB: verticalScrollBar.setValue(current - dy)
+        CGV->>CGV: Update _panStart
+    end
+
+    User->>CGV: mouseReleaseEvent (left button)
+    CGV->>CGV: Clear _panStart/_panOrigin, restore OpenHandCursor
+    Note over CGV: If mouse moved < 3px from _panOrigin,<br/>emit boxSelectClicked (click-to-dismiss)
+```
+
+## Scroll-Wheel Panning
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant CGV as CaptureGraphicsView
+    participant SB as QScrollBars
+
+    User->>CGV: wheelEvent (no modifier)
+    CGV->>SB: verticalScrollBar.setValue(current - angleDelta.y)
+
+    User->>CGV: wheelEvent (Shift held)
+    CGV->>SB: horizontalScrollBar.setValue(current - angleDelta.y)
+```
+
+Uses raw `angleDelta` (not normalized to 1/-1) for proportional scroll speed.
+
+## Hover Inspect
+
+```mermaid
+sequenceDiagram
+    participant CGV as CaptureGraphicsView
+    participant RDV as RawDataView
+    participant VM as RawDataViewModel
+
+    CGV->>CGV: mouseMoveEvent (no drag)
+    CGV->>CGV: mapToScene -> pixelHovered(row, col)
+    CGV-->>RDV: pixelHovered signal
+    RDV->>VM: setPointerHoverPosition(row, col)
+    VM->>VM: Clamp to image bounds
+    VM->>VM: _notify_pointer_hover_changed()
+    VM-->>RDV: pointer_hover_changed callback
+    RDV->>RDV: _updatePointerStatus()
+    Note over RDV: Status label: "X: col  Y: row  Value: keV keV"
+```
+
+## Mouse Leave
+
+When the cursor exits the graphics view, `CaptureGraphicsView` emits the
+`mouseLeft` signal. `RawDataView` connects this directly to
+`viewModel.clearPointerHover()`, which sets the hover position to `None` and
+clears the status label.
+
+## Status Bar Hint
+
+When `show_tool_hints` is enabled (default), the status bar displays a right-aligned
+hint — "⇧ Shift + drag to select ROI" — while the ROI tool is active. The hint is
+hidden when switching to the Magnifier tool or when `show_tool_hints` is disabled.
 
 ## Click-to-Dismiss
 
-Clicking inside the graphics view while the Box Select tool is active but
-*outside* the current ROI dismisses the selection:
+Clicking inside the graphics view while the ROI tool is active but
+*outside* the current ROI dismisses the selection. This works for both
+Shift+clicks (zero-area selection) and plain left-clicks (pan that moved < 3px):
 
 1. `CaptureGraphicsView` emits `boxSelectClicked(row, col)`.
 2. `RawDataView._onBoxSelectClicked()` checks whether the click is inside the
@@ -87,6 +167,12 @@ ROI on the scene:
   chip (black at ~78 % opacity, white text, 9 pt sans-serif)
 
 The item is cleared when the user dismisses the ROI or draws a new one.
+
+## Scrollbar Styling
+
+The graphics view uses dark-themed scrollbars (12 px track, rounded handles,
+hidden arrow buttons) matching `MosaicView`'s scrollbar style. Styles are
+defined in `RawDataView._Style.GRAPHICS_VIEW`.
 
 ## Configuration Keys
 

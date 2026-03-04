@@ -82,15 +82,31 @@ of Qt signals. This keeps ViewModels free of `QObject` dependencies so they can
 run in headless CI.
 
 Views register callbacks in `bindViewModel()` and wrap each one with
-`QMetaObject.invokeMethod(..., Qt.QueuedConnection)` to ensure the slot
-executes on the Qt main thread regardless of which thread fires the callback.
+`QMetaObject.invokeMethod(...)` to ensure the slot executes on the Qt main
+thread regardless of which thread fires the callback.
 
-Example from `RawDataView.bindViewModel()`:
+`RawDataView.bindViewModel()` delegates to five focused helpers, each handling
+one logical group of bindings:
+
+| Helper | Responsibility |
+|---|---|
+| `_bindImageCallbacks()` | image render, scale, mosaic visibility, range control init |
+| `_bindToolCallbacks()` | active tool, magnifier state/position, pointer hover |
+| `_bindGraphicsViewSignals()` | `CaptureGraphicsView` Qt signal connections |
+| `_bindRoiCallbacks()` | ROI change + extraction button refresh on ROI/tool change |
+| `_bindClusteringCallbacks()` | clustering state/progress/error, cancel, overlay |
+
+Most callbacks use `Qt.QueuedConnection` to defer onto the main thread.
+Clustering callbacks use `Qt.AutoConnection` so the overlay shows immediately
+when `triggerClustering` runs on the main thread, while still queuing safely
+from the extractor background thread (see `CLAUDE.md` for rationale).
 
 ```python
-viewModel.add_image_changed_callback(
-    lambda: QMetaObject.invokeMethod(self, "updateImage", Qt.QueuedConnection)
-)
+# Example from _bindImageCallbacks()
+def on_image_changed():
+    QMetaObject.invokeMethod(self, "updateImage", Qt.QueuedConnection)
+
+viewModel.add_image_changed_callback(on_image_changed)
 ```
 
 ## Async Rendering
@@ -111,18 +127,17 @@ responsive during FITS-to-RGB conversion.
 
 | Value | Enum |
 |---|---|
-| `POINTER` | Default pan & inspect mode |
+| `BOX_SELECT` | Default ROI drawing, pan (middle-click) & hover inspect |
 | `MAGNIFIER` | Magnified pixel overlay |
-| `BOX_SELECT` | ROI rectangle drawing |
 
-The left toolbar in `RawDataView` uses an exclusive `QButtonGroup`. When a
+The top toolbar in `RawDataView` uses an exclusive `QButtonGroup`. When a
 button is checked, it calls `viewModel.setActiveTool(tool)`, which fires
 `_notify_active_tool_changed()`. The View slot `_updateActiveTool()` configures
 cursor style and mouse tracking on `CaptureGraphicsView`, and toggles the
 magnifier overlay's visibility.
 
 `CaptureGraphicsView` routes mouse events conditionally based on which mode
-flags (`_pointerActive`, `_magnifierActive`, `_boxSelectActive`) are set.
+flags (`_magnifierActive`, `_boxSelectActive`) are set.
 
 ## Placeholder / Future Code
 

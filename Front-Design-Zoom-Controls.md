@@ -5,7 +5,7 @@
 
 ## Overview
 
-Three buttons in the left toolbar control the scale of the graphics view:
+Three buttons in the top toolbar control the scale of the graphics view:
 **Zoom In** (`+`), **Reset Zoom** (`1x`), and **Zoom Out** (`-`). The scale
 is clamped to `[0.1, 1000.0]`.
 

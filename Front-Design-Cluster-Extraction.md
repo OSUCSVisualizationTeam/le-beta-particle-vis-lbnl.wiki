@@ -1,7 +1,7 @@
 # Cluster Extraction
 
 **Issue:** [#33](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/33)
-**Source files:** `widgets/ClusteringProgressOverlay.py`, `viewmodels/RawDataViewModel.py`, `views/RawDataView.py`, `common/ClusterExtractor.py`, `common/MockClusterExtractor.py`, `common/RoiRect.py`, `common/BoundingBox.py`
+**Source files:** `widgets/ClusteringProgressOverlay.py`, `viewmodels/RawDataViewModel.py`, `views/RawDataView.py`, `common/ClusterExtractor.py`, `common/Cluster.py`, `common/MockClusterExtractor.py`, `common/LBNLClassicalClusterExtractor.py`, `common/LBNLOptimizedClusterExtractor.py`, `common/GeneralClusterExtractor.py`, `common/ClusterExtractorFactory.py`, `common/RoiRect.py`, `common/BoundingBox.py`
 
 ## Overview
 
@@ -81,6 +81,58 @@ disables both the left toolbar and the right sidebar, preventing tool
 switches, zoom changes, or duplicate extraction triggers. Controls are
 re-enabled when the state returns to `IDLE`.
 
+## Error Handling & Timeout
+
+All extraction backends wrap their worker logic in a `try/except` block. If
+an unhandled exception occurs on the background thread, the extractor logs
+the traceback and invokes the callback with an empty list, ensuring the
+ViewModel never gets stuck in the `RUNNING` state.
+
+The ViewModel starts a **timeout watchdog** (`threading.Timer`) each time
+extraction is triggered. If the extractor does not call back within the
+configured limit, the watchdog:
+
+1. Cancels the extractor via `cancel()`.
+2. Transitions the state to `IDLE`.
+3. Fires the `clustering_error` callbacks with a descriptive message.
+
+The View listens for error callbacks and shows a `QMessageBox.warning`
+dialog, marshalling the call to the main thread via `QMetaObject.invokeMethod`.
+
+```mermaid
+sequenceDiagram
+    participant VM as RawDataViewModel
+    participant Timer as Timeout Timer
+    participant CE as ClusterExtractor
+    participant RDV as RawDataView
+
+    VM->>Timer: start(timeout_seconds)
+    VM->>CE: extract(data, bbox, callback)
+    activate Timer
+
+    alt Extraction completes in time
+        CE-->>VM: callback(results)
+        VM->>Timer: cancel()
+        deactivate Timer
+    else Timeout fires
+        Timer-->>VM: _on_clustering_timeout()
+        VM->>CE: cancel()
+        VM->>VM: state = IDLE, set error message
+        VM-->>RDV: clustering_error callback
+        RDV->>RDV: QMessageBox.warning(error)
+    end
+```
+
+### Non-square ROI data
+
+`cluster_sigma` internally creates coordinate meshgrids with `indexing='ij'`,
+producing grids of shape `(ypixels, xpixels)` but the image data has shape
+`(xpixels, ypixels)`. For square arrays this is harmless; for non-square
+arrays the shapes fail to broadcast. The `LBNLClassicalClusterExtractor`
+works around this by zero-padding non-square data to a square array before
+calling `cluster_sigma`. The padding zeros are below threshold and carry no
+weight, so sigma, energy, and pixel count values are unaffected.
+
 ## ClusterExtractor Interface
 
 The `ClusterExtractor` ABC (`common/ClusterExtractor.py`) defines the contract
@@ -88,7 +140,7 @@ that any extraction backend must implement:
 
 | Method | Signature | Description |
 |---|---|---|
-| `extract()` | `(data: np.ndarray, bounding_box: BoundingBox, callback: Callable[[List[ClusteredEventInfo]], None], energyMinimum: Optional[float], energyMaximum: Optional[float]) -> None` | Starts an asynchronous extraction. Must run work **off the calling thread** and invoke `callback` with results on completion. `energyMinimum`/`energyMaximum` allow callers to filter pixels outside an energy range. |
+| `extract()` | `(data: np.ndarray, bounding_box: BoundingBox, callback: Callable[[List[ClusteredEventInfo]], None], energyMinimum: Optional[float], energyMaximum: Optional[float], progress_callback: Optional[Callable[[float], None]]) -> None` | Starts an asynchronous extraction. Must run work **off the calling thread** and invoke `callback` with results on completion. `energyMinimum`/`energyMaximum` allow callers to filter pixels outside an energy range. `progress_callback` receives a float in `[0.0, 1.0]` as clusters are processed. |
 | `cancel()` | `() -> None` | Cancels any in-progress extraction. After `cancel()` returns, the previously supplied callback must **not** be invoked. |
 
 Implementations are injected into `RawDataViewModel` at construction time, so
@@ -101,12 +153,31 @@ swapping the mock for a real extractor requires changing only the wiring in
 
 Represents a single detected cluster within the ROI.
 
-| Field | Type | Description |
-|---|---|---|
-| `boundingBox` | `BoundingBox` | Spatial extents of the cluster |
-| `data` | `np.ndarray` | 2-D array of clustered energy values |
-| `centerX` | `int` | Column of the maximum-energy pixel |
-| `centerY` | `int` | Row of the maximum-energy pixel |
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `boundingBox` | `BoundingBox` | — | Spatial extents of the cluster |
+| `data` | `np.ndarray` | — | 2-D array of clustered energy values |
+| `centerX` | `int` | — | Column of the maximum-energy pixel |
+| `centerY` | `int` | — | Row of the maximum-energy pixel |
+| `sigmaX` | `float` | `0.0` | Gaussian spread along the x-axis |
+| `sigmaY` | `float` | `0.0` | Gaussian spread along the y-axis |
+| `energy` | `float` | `0.0` | Total energy of the cluster (ADU) |
+| `pixelCount` | `int` | `0` | Number of pixels in the cluster |
+
+### Cluster (`common/Cluster.py`)
+
+Extends `ClusteredEventInfo` with persistence and classification metadata
+for the backend pipeline. This is a **pure data model** — persistence
+methods (MySQL, HTTP) remain in `backend/FileProcessing.py`.
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| *(inherits all ClusteredEventInfo fields)* | | | |
+| `fitsId` | `Optional[int]` | `None` | Foreign key to the originating FITS capture |
+| `clusterId` | `Optional[int]` | `None` | Unique cluster identifier within the capture |
+| `cnnClassification` | `int` | `0` | CNN classification label |
+| `nrgClassification` | `int` | `0` | Energy-based classification label |
+| `bdtClassification` | `int` | `0` | BDT classification label |
 
 ### BoundingBox (`common/BoundingBox.py`)
 
@@ -141,8 +212,7 @@ rather than an error.
 ## MockClusterExtractor
 
 `MockClusterExtractor` (`common/MockClusterExtractor.py`) is the reference
-implementation used during development. It is injected in `MainWindow` and is
-intended to be replaced by a real extraction backend.
+implementation used during development.
 
 **Behaviour:**
 
@@ -156,8 +226,108 @@ intended to be replaced by a real extraction backend.
 **Cancellation:** Setting `_cancelled = True` prevents the callback from firing,
 and `timer.cancel()` stops the pending timer if it has not yet triggered.
 
+## Backends
+
+The active backend is selected via the `gui:raw_analysis:cluster_extractor_method`
+config key and instantiated by the factory in `ClusterExtractorFactory.py`.
+
+| Backend | Class | Method string | Output | Description |
+|---|---|---|---|---|
+| Mock | `MockClusterExtractor` | `mock` | Single event wrapping the entire ROI | Development stub with a configurable delay |
+| LBNL Classical | `LBNLClassicalClusterExtractor` | `lbnl_classical` | All qualifying clusters (brightest first) | Tritium-detection specific. Iteratively calls `mlccd_diffusion.help_functions.cluster_sigma`, extracts the brightest cluster, zeros it, and repeats until no signal remains. Populates `sigmaX`, `sigmaY`, `energy`, `pixelCount`. Reports progress. |
+| LBNL Optimized | `LBNLOptimizedClusterExtractor` | `lbnl_optimized` | All qualifying clusters | Tritium-detection specific. Original ported algorithm from `FileProcessing.py:cluster_fits`. Labels once, iterates all labels whose energy >= 1.0 keV. Populates `energy`, `pixelCount`. Reports progress. |
+| General | `GeneralClusterExtractor` | `general` | All qualifying clusters | Domain-agnostic multi-cluster extractor. Uses `scipy.ndimage.find_objects` for efficient per-cluster slicing. Applies filters: min 5 pixels, min 1 keV energy, and optional `energyMinimum`/`energyMaximum` params. No `mlccd_diffusion` dependency. |
+
+### LBNL Classical — Iterative Zero-and-Re-explore
+
+The Classical extractor iteratively discovers clusters by calling
+`cluster_sigma` on progressively zeroed data. After each cluster is found,
+its pixels are removed (set to zero) using the label mask so subsequent
+iterations skip it. Three independent safeguards prevent infinite looping:
+
+1. **Iteration cap** — the initial `label(data > threshold)` returns
+   `num_features`; the loop runs at most that many times.
+2. **Energy termination** — `cluster_sigma` returning `energy == 0` means
+   no above-threshold signal remains.
+3. **Label-not-found** — if re-labeling finds no features or the brightest
+   label lookup returns `None`, the loop breaks.
+
+Zeroing uses the full label mask (all pixels belonging to the cluster), not
+the 10x10 display bounding box. This guarantees complete removal even when
+the labeled region extends beyond the display box.
+
+```mermaid
+sequenceDiagram
+    participant CE as LBNLClassicalExtractor
+    participant CS as cluster_sigma
+
+    CE->>CE: label(data > threshold) → num_features
+    loop iteration ≤ num_features
+        CE->>CS: cluster_sigma(working_data)
+        CS-->>CE: sigma_x, sigma_y, energy
+        alt energy == 0
+            CE->>CE: break
+        end
+        CE->>CE: re-label, find brightest
+        CE->>CE: build event, append
+        CE->>CE: zero label mask in working_data
+        CE->>CE: report progress
+    end
+    CE->>CE: callback(results)
+```
+
+### Progress Reporting
+
+Both LBNL backends report extraction progress through an optional
+`progress_callback` parameter on `extract()`. The callback receives a float
+in `[0.0, 1.0]` representing the fraction of clusters processed.
+
+- **Classical**: progress = `(iteration + 1) / num_features` per iteration,
+  with a final `1.0` after the loop.
+- **Optimized**: progress = `(i + 1) / total_qualifying` per label.
+
+The `ClusteringProgressOverlay` displays this as a progress bar beneath the
+spinner. When `progress_callback` is `None`, the overlay falls back to the
+indeterminate spinner animation.
+
+### Backend Thread Lifecycle
+
+All backends follow the same asynchronous pattern. Work runs on a daemon thread
+and the `_cancelled` flag is checked at key points to support cooperative
+cancellation.
+
+```mermaid
+sequenceDiagram
+    participant Caller as RawDataViewModel
+    participant Ext as ClusterExtractor
+    participant Thread as Worker Thread
+
+    Caller->>Ext: extract(data, bbox, callback)
+    Ext->>Ext: _cancelled = False
+    Ext->>Thread: start daemon thread (_run)
+    activate Thread
+    Thread->>Thread: label(data > threshold)
+    Thread->>Thread: check _cancelled
+    alt cancelled
+        Thread-->>Thread: return (no callback)
+    else not cancelled
+        Thread->>Thread: find clusters & build results
+        Thread->>Thread: check _cancelled
+        Thread->>Caller: callback(results)
+    end
+    deactivate Thread
+
+    note over Caller,Thread: Cancellation path
+    Caller->>Ext: cancel()
+    Ext->>Ext: _cancelled = True
+```
+
 ## Configuration Keys
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `gui:raw_analysis:clustering_threshold` | Float | `4.0` | Sigma threshold for the extraction algorithm |
+| `gui:raw_analysis:clustering_threshold` | Float | `4.0` | Sigma multiplier for the extraction threshold (`sigma * ped_width`) |
+| `gui:raw_analysis:cluster_extractor_method` | Enum (Str) | `lbnl_classical` | Backend algorithm. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `general`. Legacy value `optimal_classical` is accepted for backward compatibility. |
+| `gui:raw_analysis:clustering_timeout_seconds` | Integer | `300` | Maximum time (in seconds) before a running extraction is aborted with a warning |
+| `global:physics:ped_width` | Integer | `1400` | Pedestal width (background noise level in ADU) |
+| `global:physics:kev_conversion` | Float | `1.02857e-5` | ADU-to-keV conversion factor |

@@ -48,10 +48,14 @@ The frontend follows an **MVVM** (Model-View-ViewModel) architecture. ViewModels
 |---|---|
 | [Mosaic View](<Front-Design-Mosaic-View>) | HDU thumbnail strip navigation |
 | [Colormapping](<Front-Design-Colormapping>) | FITS-to-RGB rendering pipeline |
-| [Pointer Tool](<Front-Design-Pointer-Tool>) | Pan & pixel inspection |
 | [Magnifier Tool](<Front-Design-Magnifier-Tool>) | Raw pixel magnification overlay |
 | [Zoom Controls](<Front-Design-Zoom-Controls>) | Scale in / out / reset |
+| [Box Select Tool](<Front-Design-Box-Select-Tool>) | ROI rectangle drawing & cursor behaviour |
 | [Vertical Range Control](<Front-Design-Vertical-Range-Control>) | Unified energy threshold slider |
+| [Cluster Extraction](<Front-Design-Cluster-Extraction>) | ROI-based async cluster extraction with progress overlay |
+| [Clustered Event Widget](<Front-Design-Clustered-Event-Widget>) | Cluster result listing with selection and action placeholders |
+| [ROI Energy Histogram](<Front-Design-ROI-Energy-Histogram>) | Tabbed sidebar with async ROI energy histogram and cluster analysis |
+| [Event Grid & Inspector](<Front-Design-Event-Grid-Inspector>) | Historical event browser grid with detail inspector panel |
 | [ViewModel Interactions](<Front-Design-ViewModel-Interactions>) | MVVM coordination, async rendering, and placeholder code |
 
 **See also:** [Configuration Keys](<Configuration-Keys>) for the full configuration key registry.
