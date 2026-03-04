@@ -25,5 +25,6 @@ callbacks and marshal updates to the Qt main thread with
 | [ZMQ Event Repository](<Front-Design-ZMQ-Event-Repository>) | ZMQ client to communicate with Event Persistence Service |
 | [ViewModel Interactions](<Front-Design-ViewModel-Interactions>) | MVVM coordination, async rendering, and placeholder code |
 
-**See also:** [`ConfigurationKeys.md`](<Configuration-Keys>) for the full
-configuration key registry.
+**See also:** [Configuration Manager](<Configuration-Manager>) for the YAML-backed
+service architecture, and [Configuration Keys](<Configuration-Keys>) for the full
+key registry.

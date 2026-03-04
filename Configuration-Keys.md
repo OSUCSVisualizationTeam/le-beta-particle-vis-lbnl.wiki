@@ -1,10 +1,12 @@
 This document serves as the authoritative registry for all configuration keys used in the application. It maps the namespace, key name, expected values, and purpose of each setting managed by the Configuration Service.
 
+> **Source of truth:** `src/le_beta_vis/config/defaults.yaml` — this page is synced from that file.
+
 | Namespace | Key | Type | Default Value | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | **global:db** | `connection_string` | String | `mysql://localhost/le_beta_vis` | Database connection URI for the Event Persistence Service. |
-| **global:db** | `password` | String | `root` | Password for database connection. |
 | **global:db** | `username` | String | `root` | Username for database connection. |
+| **global:db** | `password` | String | `root` | Password for database connection. |
 | **global:physics** | `kev_conversion` | Float | `1.02857e-5` | Constant factor to convert raw charge values (ADU) to energy (keV). Depends on sensor hardware. |
 | **global:physics** | `ped_width` | Integer | `1400` | Pedestal width (background noise level in ADU) used as the base for sigma-threshold clustering. |
 | **global:redis** | `channel_events` | String | `events/new_class` | Redis channel name for broadcasting new classification events. |
@@ -27,7 +29,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `box_select_border_width` | Integer | `2` | Border width (in pixels) for the box selection ROI rectangle. |
 | **gui:raw_analysis** | `box_select_color` | String | `#00BFFF` | CSS color for the box selection ROI rectangle border and fill. |
 | **gui:raw_analysis** | `cluster_extractor_method` | Enum (Str) | `lbnl_classical` | Backend algorithm for cluster extraction. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `general`. |
-| **gui:raw_analysis** | `cluster_thumbnail_use_colormap` | Boolean | `false` | When enabled, cluster thumbnails use the active colormap via OpenCVBasedConverter instead of grayscale. |
+| **gui:raw_analysis** | `cluster_thumbnail_use_colormap` | Boolean | `true` | When enabled, cluster thumbnails use the active colormap via OpenCVBasedConverter instead of grayscale. |
 | **gui:raw_analysis** | `clustering_threshold` | Float | `4.0` | Signal-to-noise ratio (sigma multiplier) used for identifying event clusters. |
 | **gui:raw_analysis** | `clustering_timeout_seconds` | Integer | `300` | Maximum time (in seconds) before a running cluster extraction is aborted. A warning dialog is shown on timeout. |
 | **gui:raw_analysis** | `default_colormap` | String | `viridis` | Initial colormap applied when opening a new FITS file. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
@@ -40,9 +42,13 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `magnifier_min_factor` | Float | `1.0` | Minimum allowed magnification factor for the magnifier tool. |
 | **gui:raw_analysis** | `magnifier_move_step` | Integer | `1` | Pixel step size when moving the magnifier with arrow keys. |
 | **gui:raw_analysis** | `show_tool_hints` | Boolean | `true` | Show inline usage hints on interactive tools (e.g., magnifier keyboard shortcuts). |
-| **gui:raw_analysis** | `vis_range_max` | Float | `20.0` | Upper bound (in keV) for visualization thresholding. Values above this are clipped or normalized. Shared by Main View and Mosaic View. |
-| **gui:raw_analysis** | `vis_range_min` | Float | `0.0` | Lower bound (in keV) for visualization thresholding. Values below this are clipped. Shared by Main View and Mosaic View. |
+| **gui:raw_analysis** | `vis_range_max` | Float | `20.0` | Upper bound (in keV) for visualization thresholding. Values above this are clipped or normalized. |
+| **gui:raw_analysis** | `vis_range_min` | Float | `0.0` | Lower bound (in keV) for visualization thresholding. Values below this are clipped. |
 | **gui:raw_analysis** | `zoom_step_factor` | Float | `1.2` | Factor to multiply/divide scale by when zooming in or out. |
 | **gui:window** | `default_height` | Integer | `700` | Default initial height of the application window. |
 | **gui:window** | `default_width` | Integer | `1024` | Default initial width of the application window. |
-| **pipeline:ingress** | `polling_location` | String | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data |
+| **pipeline:ingress** | `polling_location` | String | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data. |
+| **eps** | `cluster_ipc` | String | `ipc:///tmp/EPCCluster.ipc` | ZMQ IPC address for the EPS cluster socket. |
+| **eps** | `fits_ipc` | String | `ipc:///tmp/EPCFits.ipc` | ZMQ IPC address for the EPS FITS socket. |
+| **eps** | `command_ipc` | String | `ipc:///tmp/EPCCommand.ipc` | ZMQ IPC address for the EPS command socket. |
+| **eps** | `timeout_ms` | Integer | `5000` | Timeout in milliseconds for ZMQ send/receive operations against the EPS. |

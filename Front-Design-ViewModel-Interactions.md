@@ -39,9 +39,10 @@ classDiagram
     RawDataViewModel --> MosaicViewModel : owns
 ```
 
-`MainViewModel` owns the `MockConfigurationService` (the central source of
-truth). `MainWindow` creates child ViewModels and passes `configService` to
-each. `RawDataViewModel` internally creates and owns `MosaicViewModel`.
+`MainViewModel` owns the `YAMLBackedConfigurationService` (the central source
+of truth — see [Configuration Manager](<Configuration-Manager>)).
+`MainWindow` creates child ViewModels and passes `configService` to each.
+`RawDataViewModel` internally creates and owns `MosaicViewModel`.
 
 ## File Open Sequence
 
@@ -191,7 +192,8 @@ toggling.
 **File:** `viewmodels/MainViewModel.py`
 Placeholder `bool` (default `False`) for future app-level state tracking.
 
-### MockConfigurationService
+### ~~MockConfigurationService~~ (Replaced)
 **File:** `common/ConfigurationService.py`
-In-memory dictionary with hardcoded defaults. Will be replaced with a
-Redis + MySQL backed service for persistent, shared configuration.
+In-memory dictionary with hardcoded defaults. Replaced by
+`YAMLBackedConfigurationService` for persistent, file-backed configuration.
+See [Configuration Manager](<Configuration-Manager>).

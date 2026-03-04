@@ -107,7 +107,7 @@ Never let a program fail silently. Use the `logging` module instead of `print()`
 
 **Never hardcode values.** Use the `ConfigurationService` and follow the `scope:functional_area:parameter` pattern.
 *   **Example:** `gui:raw_analysis:default_colormap`
-*   **New Keys:** Must be registered in `ConfigurationKeys.md` before being used in code.
+*   **New Keys:** Must be added to `src/le_beta_vis/config/defaults.yaml` (with `type`, `default`, `description`) and synced to `wiki/Configuration-Keys.md`. See [Configuration Manager](<Configuration-Manager>).
 
 ---
 
