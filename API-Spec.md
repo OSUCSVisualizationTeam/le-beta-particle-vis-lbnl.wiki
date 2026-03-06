@@ -55,6 +55,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "cluster_id": int, 
         "data": np.ndarray,
         "hdu_id": int,
+        "date": {"start": datetime, "end": datetime},
         "bounding_box": BoundingBox,
         "sigmaX": float,
         "sigmaY": float,
