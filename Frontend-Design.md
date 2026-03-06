@@ -23,6 +23,7 @@ callbacks and marshal updates to the Qt main thread with
 | [Energy Cluster Widget](<Front-Design-Energy-Cluster-Widget>) | Reusable QLabel for thumbnails |
 | [Interactive Histogram Widget](<Front-Design-Interactive-Histogram-Widget>) | Reusable pyqtgraph-based histogram |
 | [ZMQ Event Repository](<Front-Design-ZMQ-Event-Repository>) | ZMQ client to communicate with Event Persistence Service |
+| [Settings Dialog](<Front-Design-Settings-Dialog>) | Configuration editor with pending-edit lifecycle and text filtering |
 | [ViewModel Interactions](<Front-Design-ViewModel-Interactions>) | MVVM coordination, async rendering, and placeholder code |
 
 **See also:** [Configuration Manager](<Configuration-Manager>) for the YAML-backed

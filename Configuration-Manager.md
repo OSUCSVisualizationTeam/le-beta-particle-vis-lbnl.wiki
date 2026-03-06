@@ -22,6 +22,7 @@ classDiagram
         <<abstract>>
         +get(key, default) Any
         +set(key, value) None
+        +get_description(key) Optional~str~
     }
     class YAMLBackedConfigurationService {
         -Path _yaml_path
@@ -30,21 +31,25 @@ classDiagram
         -Lock _lock
         +get(key, default) Any
         +set(key, value) None
+        +get_description(key) Optional~str~
         +get_metadata() Dict
     }
     class MockConfigurationService {
+        <<test>>
         -Dict _store
         +get(key, default) Any
         +set(key, value) None
+        +get_description(key) Optional~str~
     }
 
     ConfigurationService <|-- YAMLBackedConfigurationService
-    ConfigurationService <|-- MockConfigurationService
+    ConfigurationService <|.. MockConfigurationService
 ```
 
 `YAMLBackedConfigurationService` is the production implementation used by
-`MainViewModel`. `MockConfigurationService` remains available for unit tests
-that need an isolated, in-memory config store.
+`MainViewModel`. `MockConfigurationService` lives in the **test tree**
+(`tests/mock_configuration_service.py`) and provides an isolated, in-memory
+config store for unit tests.
 
 ## Config File Resolution
 
@@ -82,9 +87,11 @@ This file serves three purposes:
 
 1. **Runtime defaults** -- when no user config exists, the service extracts
    `{key: default}` pairs and writes a flat YAML file.
-2. **Future Configuration UI** -- `get_metadata()` returns the full metadata
-   (type, default, description) for every key.
-3. **Wiki sync** -- the [Configuration Keys](<Configuration-Keys>) page is
+2. **Per-key descriptions** -- `get_description(key)` returns a single key's
+   human-readable description (or `None` for unknown keys).
+3. **Full metadata** -- `get_metadata()` returns the complete metadata dict
+   (type, default, description) for every key, intended for a Configuration UI.
+4. **Wiki sync** -- the [Configuration Keys](<Configuration-Keys>) page is
    derived from this file.
 
 The user's config file (`~/mlccd_viz.yaml`) stays **flat** (`key: value`).
@@ -163,20 +170,29 @@ sigma = config.get("gui:raw_analysis:filter_gaussian_sigma", 1.5)
 # Write
 config.set("gui:raw_analysis:default_colormap", "plasma")
 
-# Metadata for future config UI
+# Single key description
+desc = config.get_description("gui:raw_analysis:filter_gaussian_sigma")
+# -> "Standard deviation for the Gaussian smoothing filter..."
+
+# Full metadata dict for a config UI
 meta = config.get_metadata()
 # meta["gui:raw_analysis:vis_range_min"]["description"] -> "Lower bound..."
 ```
 
 ### In tests
 
-Use `tmp_path` to isolate each test:
+Use `tmp_path` to isolate YAML-backed tests, or use `MockConfigurationService`
+for fast in-memory tests:
 
 ```python
+# YAML-backed (integration-style)
 def test_example(tmp_path):
     svc = YAMLBackedConfigurationService(yaml_path=tmp_path / "cfg.yaml")
     svc.set("key", 42)
     assert svc.get("key") == 42
+
+# Mock (unit tests) — import from the test tree
+from mock_configuration_service import MockConfigurationService
 ```
 
 ## Adding New Keys
@@ -189,7 +205,7 @@ def test_example(tmp_path):
 
 ## Legacy Implementations
 
-| Class | Status |
-|:--- |:--- |
-| `MockConfigurationService` | Available for tests. In-memory dict with hardcoded defaults. |
-| `RedisBackedConfigurationService` | Deprecated. `__init__()` raises `NotImplementedError`. Code preserved for reference. |
+| Class | Location | Status |
+|:--- |:--- |:--- |
+| `MockConfigurationService` | `tests/mock_configuration_service.py` | Test-only. In-memory dict with hardcoded defaults. `get_description()` returns `None`. |
+| `RedisBackedConfigurationService` | `common/RedisBackedConfigurationService.py` | Deprecated. `__init__()` raises `NotImplementedError`. `get_description()` returns `None`. |

@@ -20,6 +20,7 @@
 - [Your Choice – whatever makes sense for your project.](<Your Choice – whatever makes sense for your project.>)
 -->
 - [Configuration Manager](<Configuration-Manager>)
+- [Settings Dialog](<Front-Design-Settings-Dialog>)
 - [Configuration Keys](<Configuration Keys>)
 - [Assumptions, Dependencies, Constraints](<Assumptions, Dependencies, Constraints>)
 - [Risk Register & Mitigations](<Risk Register & Mitigations>)

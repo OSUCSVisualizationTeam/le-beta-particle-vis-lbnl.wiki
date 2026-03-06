@@ -12,7 +12,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **global:redis** | `channel_events` | String | `events/new_class` | Redis channel name for broadcasting new classification events. |
 | **global:redis** | `host` | String | `localhost` | Hostname of the Redis server used for Pub/Sub messaging. |
 | **global:redis** | `port` | Integer | `6379` | Port number of the Redis server. |
-| **gui:export** | `default_path` | String | `~/Data` | Default file system path presented in the "Save As" dialog. |
+| **gui:export** | `default_path` | Directory Path | `~/Data` | Default file system path presented in the "Save As" dialog. |
 | **gui:export** | `image_format` | String | `png` | Preferred file format for exporting plots and images. |
 | **gui:historical** | `classification_threshold` | Float | `0.75` | Min confidence for positive classification in the Historical Analysis grid and inspector. |
 | **gui:historical** | `default_query_hours` | Integer | `24` | Default lookback period (in hours) when opening the Historical Analysis view. |
@@ -32,7 +32,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `cluster_thumbnail_use_colormap` | Boolean | `true` | When enabled, cluster thumbnails use the active colormap via OpenCVBasedConverter instead of grayscale. |
 | **gui:raw_analysis** | `clustering_threshold` | Float | `4.0` | Signal-to-noise ratio (sigma multiplier) used for identifying event clusters. |
 | **gui:raw_analysis** | `clustering_timeout_seconds` | Integer | `300` | Maximum time (in seconds) before a running cluster extraction is aborted. A warning dialog is shown on timeout. |
-| **gui:raw_analysis** | `default_colormap` | String | `viridis` | Initial colormap applied when opening a new FITS file. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
+| **gui:raw_analysis** | `default_colormap` | Enum (Str) | `viridis` | Initial colormap applied when opening a new FITS file. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
 | **gui:raw_analysis** | `display_energy_in_kev` | Boolean | `true` | Display cluster energy in keV. When false, displays raw ADU values. |
 | **gui:raw_analysis** | `filter_gaussian_sigma` | Float | `1.5` | Sigma (radius) value for the interactive Gaussian blur filter. |
 | **gui:raw_analysis** | `magnifier_default_factor` | Float | `3.0` | Initial magnification factor when the magnifier tool is activated. |
@@ -47,7 +47,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `zoom_step_factor` | Float | `1.2` | Factor to multiply/divide scale by when zooming in or out. |
 | **gui:window** | `default_height` | Integer | `700` | Default initial height of the application window. |
 | **gui:window** | `default_width` | Integer | `1024` | Default initial width of the application window. |
-| **pipeline:ingress** | `polling_location` | String | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data. |
+| **pipeline:ingress** | `polling_location` | Directory Path | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data. |
 | **eps** | `cluster_ipc` | String | `ipc:///tmp/EPCCluster.ipc` | ZMQ IPC address for the EPS cluster socket. |
 | **eps** | `fits_ipc` | String | `ipc:///tmp/EPCFits.ipc` | ZMQ IPC address for the EPS FITS socket. |
 | **eps** | `command_ipc` | String | `ipc:///tmp/EPCCommand.ipc` | ZMQ IPC address for the EPS command socket. |
