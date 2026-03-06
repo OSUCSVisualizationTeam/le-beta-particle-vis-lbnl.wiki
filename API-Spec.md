@@ -78,7 +78,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
        Storage of fits:
        {"Action": "Storage",
         "filename": str,
-        "date": datetime,
+        "date": {"start": datetime, "end": datetime},
         "minimum": float,
         "maximum": float,
         "exposure_time": datetime}
