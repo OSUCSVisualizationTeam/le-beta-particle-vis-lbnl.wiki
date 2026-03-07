@@ -176,12 +176,12 @@ The zoom range is 0.1x to 1000x. The zoom step factor is configurable via `gui:r
 
 ### Energy Thresholding
 
-<table style="border: none; border-collapse: collapse;">
-<tr valign="top" style="border: none; border-collapse: collapse;">
+<table>
+<tr valign="top">
 <td width="100" style="border: none; border-collapse: collapse;">
 <img src="vertical-range-control.png" alt="Energy thresholding control">
 </td>
-<td style="border: none; border-collapse: collapse;">
+<td>
 
 The **VerticalRangeControl** on the left toolbar sets the visible energy range. It consists of:
 
