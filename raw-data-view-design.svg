@@ -1,0 +1,321 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900"
+     font-family="Inter, Arial, Helvetica, sans-serif">
+  <defs>
+    <!-- Viridis colormap gradient (bottom-to-top) -->
+    <linearGradient id="viridis-gradient" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#440154"/>
+      <stop offset="25%"  stop-color="#3b528b"/>
+      <stop offset="50%"  stop-color="#21918c"/>
+      <stop offset="75%"  stop-color="#5ec962"/>
+      <stop offset="100%" stop-color="#fde725"/>
+    </linearGradient>
+    <!-- Viridis CCD image gradient (left-to-right variation for visual interest) -->
+    <linearGradient id="ccd-bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%"   stop-color="#3b0f70"/>
+      <stop offset="40%"  stop-color="#440154"/>
+      <stop offset="100%" stop-color="#31005a"/>
+    </linearGradient>
+    <!-- Scrollbar track -->
+    <linearGradient id="scrollbar-track" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#1a1a1a"/>
+      <stop offset="100%" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ====== FRAME BACKGROUND ====== -->
+  <rect width="1400" height="900" fill="#e8e8e8"/>
+
+  <!-- ====== 1. MENU BAR (MainWindow.menuBar) ====== -->
+  <g id="MenuBar">
+    <rect x="0" y="0" width="1400" height="24" fill="#f0f0f0"/>
+    <line x1="0" y1="24" x2="1400" y2="24" stroke="#c8c8c8" stroke-width="1"/>
+    <text x="12" y="16" font-size="12" fill="#333333">File</text>
+    <text x="50" y="16" font-size="12" fill="#333333">View</text>
+  </g>
+
+  <!-- ====== 2. TAB BAR (MainWindow.tabs / QTabWidget) ====== -->
+  <g id="MainWindow_TabBar">
+    <rect x="0" y="24" width="1400" height="30" fill="#e0e0e0"/>
+    <!-- Active tab: Raw Data Analysis -->
+    <rect x="0" y="24" width="160" height="30" fill="#ffffff" rx="0"/>
+    <text x="18" y="44" font-size="13" font-weight="bold" fill="#000000">Raw Data Analysis</text>
+    <!-- Inactive tab: Historical Analysis -->
+    <rect x="160" y="24" width="160" height="30" fill="#e0e0e0" rx="0"/>
+    <text x="178" y="44" font-size="13" fill="#666666">Historical Analysis</text>
+    <!-- Bottom border -->
+    <line x1="0" y1="54" x2="1400" y2="54" stroke="#cccccc" stroke-width="1"/>
+    <!-- Active tab bottom (no border = active indicator) -->
+    <line x1="0" y1="54" x2="160" y2="54" stroke="#ffffff" stroke-width="1"/>
+  </g>
+
+  <!-- ====== 3. MOSAIC VIEW (MosaicView class) ====== -->
+  <g id="MosaicView">
+    <!-- Background -->
+    <rect x="0" y="54" width="1400" height="100" fill="#1e1e1e"/>
+
+    <!-- HDU 0 Button (narrow CCD) -->
+    <g id="MosaicView_HDU0">
+      <rect x="10" y="62" width="70" height="70" rx="4" fill="#333333"
+            stroke="#555555" stroke-width="1"/>
+      <!-- Thumbnail placeholder -->
+      <rect x="15" y="67" width="60" height="45" fill="#222222"/>
+      <text x="45" y="126" font-size="10" fill="#cccccc" text-anchor="middle">HDU 0</text>
+    </g>
+
+    <!-- HDU 1 Button (selected — narrow CCD) -->
+    <g id="MosaicView_HDU1">
+      <rect x="90" y="62" width="70" height="70" rx="4" fill="#444444"
+            stroke="#0078d7" stroke-width="2"/>
+      <rect x="95" y="67" width="60" height="45" fill="#2a2a2a"/>
+      <text x="125" y="126" font-size="10" fill="#cccccc" text-anchor="middle">HDU 1</text>
+    </g>
+
+    <!-- HDU 2 Button (wide CCD) -->
+    <g id="MosaicView_HDU2">
+      <rect x="170" y="62" width="160" height="70" rx="4" fill="#333333"
+            stroke="#555555" stroke-width="1"/>
+      <rect x="175" y="67" width="150" height="45" fill="#222222"/>
+      <!-- Faint image suggestion -->
+      <line x1="190" y1="85" x2="240" y2="78" stroke="#555555" stroke-width="0.5" opacity="0.5"/>
+      <text x="250" y="126" font-size="10" fill="#cccccc" text-anchor="middle">HDU 2</text>
+    </g>
+
+    <!-- HDU 3 Button (wide CCD) -->
+    <g id="MosaicView_HDU3">
+      <rect x="340" y="62" width="160" height="70" rx="4" fill="#333333"
+            stroke="#555555" stroke-width="1"/>
+      <rect x="345" y="67" width="150" height="45" fill="#222222"/>
+      <circle cx="420" cy="88" r="3" fill="#555555" opacity="0.3"/>
+      <text x="420" y="126" font-size="10" fill="#cccccc" text-anchor="middle">HDU 3</text>
+    </g>
+  </g>
+
+  <!-- ====== 4. LEFT TOOLBAR (RawDataView.leftToolbar) ====== -->
+  <g id="leftToolbar">
+    <!-- Background -->
+    <rect x="0" y="154" width="100" height="746" fill="#2d2d2d"/>
+    <!-- Right border -->
+    <line x1="99" y1="154" x2="99" y2="900" stroke="#3d3d3d" stroke-width="1"/>
+
+    <!-- === Tool Buttons (checkable, exclusive) === -->
+
+    <!-- btnMagnifier -->
+    <g id="btnMagnifier">
+      <rect x="30" y="214" width="40" height="40" rx="4" fill="transparent"/>
+      <!-- Magnifier icon: circle + handle -->
+      <circle cx="46" cy="230" r="7" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+      <line x1="51" y1="235" x2="58" y2="242" stroke="#ffffff" stroke-width="2"
+            stroke-linecap="round"/>
+    </g>
+
+    <!-- btnBoxSelect -->
+    <g id="btnBoxSelect">
+      <rect x="30" y="264" width="40" height="40" rx="4" fill="transparent"/>
+      <!-- Dashed rectangle icon -->
+      <rect x="38" y="272" width="24" height="24" rx="0" fill="none"
+            stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <!-- Corner handles -->
+      <rect x="36" y="270" width="4" height="4" fill="#ffffff"/>
+      <rect x="60" y="270" width="4" height="4" fill="#ffffff"/>
+      <rect x="36" y="294" width="4" height="4" fill="#ffffff"/>
+      <rect x="60" y="294" width="4" height="4" fill="#ffffff"/>
+    </g>
+
+    <!-- Divider 1 -->
+    <line x1="10" y1="314" x2="90" y2="314" stroke="#555555" stroke-width="1"/>
+
+    <!-- === Zoom Buttons === -->
+
+    <!-- btnZoomIn -->
+    <g id="btnZoomIn">
+      <rect x="30" y="325" width="40" height="40" rx="4" fill="transparent"/>
+      <text x="50" y="352" font-size="20" font-weight="bold" fill="#ffffff"
+            text-anchor="middle">+</text>
+    </g>
+
+    <!-- btnZoomReset -->
+    <g id="btnZoomReset">
+      <rect x="30" y="375" width="40" height="40" rx="4" fill="transparent"/>
+      <text x="50" y="400" font-size="14" font-weight="bold" fill="#ffffff"
+            text-anchor="middle">1x</text>
+    </g>
+
+    <!-- btnZoomOut -->
+    <g id="btnZoomOut">
+      <rect x="30" y="425" width="40" height="40" rx="4" fill="transparent"/>
+      <text x="50" y="452" font-size="20" font-weight="bold" fill="#ffffff"
+            text-anchor="middle">&#x2212;</text>
+    </g>
+
+    <!-- Divider 2 -->
+    <line x1="10" y1="475" x2="90" y2="475" stroke="#555555" stroke-width="1"/>
+
+    <!-- === VerticalRangeControl === -->
+    <g id="VerticalRangeControl">
+      <!-- Max label -->
+      <text x="50" y="508" font-size="10" font-weight="bold" fill="#eeeeee"
+            text-anchor="middle">Max: 12.0 keV</text>
+
+      <!-- SpinBox Max -->
+      <rect x="10" y="514" width="80" height="22" rx="3" fill="#3d3d3d"
+            stroke="#555555" stroke-width="1"/>
+      <text x="50" y="529" font-size="11" fill="#eeeeee" text-anchor="middle">12.02</text>
+
+      <!-- Gradient bar with slider overlay -->
+      <g id="VerticalRangeControl_GradientSlider">
+        <!-- Gradient bar -->
+        <rect x="10" y="542" width="80" height="290" rx="0" fill="url(#viridis-gradient)"/>
+
+        <!-- Slider handle - top (near max) -->
+        <rect x="8" y="548" width="84" height="4" rx="0"
+              fill="rgba(255,255,255,0.6)" stroke="#ffffff" stroke-width="1"/>
+
+        <!-- Slider handle - bottom (near min) -->
+        <rect x="8" y="822" width="84" height="4" rx="0"
+              fill="rgba(255,255,255,0.6)" stroke="#ffffff" stroke-width="1"/>
+
+        <!-- Dimmed region above top handle -->
+        <rect x="10" y="542" width="80" height="6" fill="rgba(0,0,0,0.5)"/>
+        <!-- Dimmed region below bottom handle -->
+        <rect x="10" y="826" width="80" height="6" fill="rgba(0,0,0,0.5)"/>
+      </g>
+
+      <!-- SpinBox Min -->
+      <rect x="10" y="838" width="80" height="22" rx="3" fill="#3d3d3d"
+            stroke="#555555" stroke-width="1"/>
+      <text x="50" y="853" font-size="11" fill="#eeeeee" text-anchor="middle">0.00</text>
+
+      <!-- Min label -->
+      <text x="50" y="878" font-size="10" font-weight="bold" fill="#eeeeee"
+            text-anchor="middle">Min: -4.1 keV</text>
+    </g>
+  </g>
+
+  <!-- ====== 5. CAPTURE GRAPHICS VIEW (CaptureGraphicsView class) ====== -->
+  <g id="CaptureGraphicsView">
+    <!-- Background -->
+    <rect x="100" y="154" width="1000" height="722" fill="#000000"/>
+
+    <!-- CCD Image representation (viridis-mapped data) -->
+    <rect x="100" y="154" width="1000" height="710" fill="url(#ccd-bg)"/>
+
+    <!-- Simulated particle tracks (white/cyan lines on purple bg) -->
+    <g opacity="0.8">
+      <!-- Diagonal track 1 -->
+      <line x1="250" y1="350" x2="420" y2="280" stroke="#21918c" stroke-width="1.2"/>
+      <line x1="420" y1="280" x2="480" y2="310" stroke="#5ec962" stroke-width="1"/>
+      <!-- Diagonal track 2 (brighter) -->
+      <line x1="350" y1="500" x2="580" y2="420" stroke="#fde725" stroke-width="0.8"/>
+      <line x1="580" y1="420" x2="650" y2="430" stroke="#5ec962" stroke-width="0.6"/>
+      <!-- Long horizontal track -->
+      <line x1="180" y1="600" x2="500" y2="570" stroke="#21918c" stroke-width="1"/>
+      <!-- Small bright event -->
+      <circle cx="700" cy="450" r="2.5" fill="#fde725" opacity="0.9"/>
+      <circle cx="700" cy="450" r="5" fill="none" stroke="#5ec962" stroke-width="0.5" opacity="0.4"/>
+      <!-- Another track -->
+      <line x1="800" y1="300" x2="900" y2="380" stroke="#3b528b" stroke-width="0.8"/>
+      <!-- Faint scattered events -->
+      <circle cx="300" cy="700" r="1.5" fill="#21918c" opacity="0.6"/>
+      <circle cx="550" cy="250" r="1" fill="#5ec962" opacity="0.5"/>
+      <circle cx="850" cy="650" r="1.5" fill="#3b528b" opacity="0.4"/>
+    </g>
+
+    <!-- BoxSelectionGraphicsItem overlay -->
+    <g id="BoxSelectionGraphicsItem">
+      <!-- Selection rectangle: #00BFFF border, translucent white fill -->
+      <rect x="660" y="410" width="120" height="90" fill="rgba(255,255,255,0.1)"
+            stroke="#00BFFF" stroke-width="2"/>
+      <!-- Size label pill below -->
+      <rect x="693" y="504" width="54" height="18" rx="3" fill="rgba(0,0,0,0.78)"/>
+      <text x="720" y="517" font-size="9" fill="#ffffff" text-anchor="middle"
+            font-family="Arial, sans-serif">120 x 90</text>
+    </g>
+
+    <!-- Scrollbar: horizontal (thin, dark) -->
+    <rect x="100" y="864" width="988" height="10" rx="0" fill="#111111"/>
+    <rect x="300" y="865" width="200" height="8" rx="4" fill="rgba(100,100,100,0.65)"/>
+
+    <!-- Scrollbar: vertical (thin, dark) -->
+    <rect x="1088" y="154" width="10" height="710" rx="0" fill="#111111"/>
+    <rect x="1089" y="300" width="8" height="150" rx="4" fill="rgba(100,100,100,0.65)"/>
+  </g>
+
+  <!-- ====== 6. STATUS BAR (RawDataView._statusLabel) ====== -->
+  <g id="_statusLabel">
+    <rect x="100" y="876" width="1000" height="24" fill="#1e1e1e"/>
+    <text x="108" y="892" font-size="12" fill="#cccccc">X: 356  Y: 456  Value: 0.00462 keV</text>
+  </g>
+
+  <!-- ====== 7. RIGHT SIDEBAR (RawDataView.rightSidebar) ====== -->
+  <g id="rightSidebar">
+    <!-- Background -->
+    <rect x="1100" y="154" width="300" height="746" fill="#f0f0f0"/>
+    <!-- Left border -->
+    <line x1="1100" y1="154" x2="1100" y2="900" stroke="#cccccc" stroke-width="1"/>
+
+    <!-- === Visualization Section (IMPLEMENTED) === -->
+    <g id="QGroupBox_Visualization">
+      <!-- QGroupBox frame -->
+      <rect x="1110" y="164" width="280" height="85" rx="4" fill="none"
+            stroke="#c0c0c0" stroke-width="1"/>
+      <!-- Title -->
+      <rect x="1118" y="158" width="90" height="14" fill="#f0f0f0"/>
+      <text x="1122" y="169" font-size="12" font-weight="bold" fill="#333333">Visualization</text>
+      <!-- Colormap label -->
+      <text x="1120" y="194" font-size="11" fill="#555555">Colormap</text>
+      <!-- QComboBox -->
+      <rect x="1120" y="200" width="260" height="28" rx="4" fill="#ffffff"
+            stroke="#aaaaaa" stroke-width="1"/>
+      <text x="1130" y="219" font-size="12" fill="#333333">viridis</text>
+      <!-- Dropdown arrow -->
+      <polygon points="1364,211 1370,219 1358,219" fill="#666666"/>
+    </g>
+
+    <!-- === Filtering Pipeline Section (NOT IMPLEMENTED) === -->
+    <g id="QGroupBox_FilteringPipeline">
+      <!-- QGroupBox frame with RED DASHED BORDER -->
+      <rect x="1110" y="264" width="280" height="70" rx="4" fill="none"
+            stroke="#FF0000" stroke-width="2" stroke-dasharray="8,4"/>
+      <!-- Title -->
+      <rect x="1118" y="258" width="115" height="14" fill="#f0f0f0"/>
+      <text x="1122" y="269" font-size="12" font-weight="bold" fill="#333333">Filtering Pipeline</text>
+      <!-- Placeholder text -->
+      <text x="1250" y="306" font-size="11" fill="#999999"
+            text-anchor="middle">(Not implemented yet)</text>
+    </g>
+
+    <!-- === Cluster Extraction Section (IMPLEMENTED) === -->
+    <g id="QGroupBox_ClusterExtraction">
+      <!-- QGroupBox frame -->
+      <rect x="1110" y="349" width="280" height="130" rx="4" fill="none"
+            stroke="#c0c0c0" stroke-width="1"/>
+      <!-- Title -->
+      <rect x="1118" y="343" width="120" height="14" fill="#f0f0f0"/>
+      <text x="1122" y="354" font-size="12" font-weight="bold" fill="#333333">Cluster Extraction</text>
+      <!-- Sigma Threshold label -->
+      <text x="1120" y="380" font-size="11" fill="#555555">Sigma Threshold</text>
+      <!-- QDoubleSpinBox -->
+      <rect x="1120" y="386" width="260" height="28" rx="4" fill="#ffffff"
+            stroke="#aaaaaa" stroke-width="1"/>
+      <text x="1130" y="405" font-size="12" fill="#333333">5.0</text>
+      <!-- Run Extraction button (disabled state) -->
+      <rect x="1120" y="424" width="260" height="32" rx="4" fill="#e0e0e0"
+            stroke="#aaaaaa" stroke-width="1"/>
+      <text x="1250" y="445" font-size="12" fill="#999999"
+            text-anchor="middle">Run Extraction</text>
+    </g>
+
+    <!-- === Inspector: Selection Section (NOT IMPLEMENTED) === -->
+    <g id="QGroupBox_InspectorSelection">
+      <!-- QGroupBox frame with RED DASHED BORDER (expands to fill) -->
+      <rect x="1110" y="494" width="280" height="396" rx="4" fill="none"
+            stroke="#FF0000" stroke-width="2" stroke-dasharray="8,4"/>
+      <!-- Title -->
+      <rect x="1118" y="488" width="130" height="14" fill="#f0f0f0"/>
+      <text x="1122" y="499" font-size="12" font-weight="bold" fill="#333333">Inspector: Selection</text>
+      <!-- Placeholder text (vertically centered) -->
+      <text x="1250" y="696" font-size="11" fill="#999999"
+            text-anchor="middle">No selection</text>
+    </g>
+  </g>
+</svg>

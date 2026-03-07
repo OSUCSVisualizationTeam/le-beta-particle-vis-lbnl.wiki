@@ -13,6 +13,7 @@
 - [Developer Setup & Project Conventions](<Developer Setup & Project Conventions>)
 - [Decision Log (short design notes)](<Decision Log (short design notes)>)
 - [Release Plan & Notes (milestones/demos)](<Release Plan & Notes (milestones - demos)>)
+- [User Guide](<User Guide>)
 - [Handoff, Reflection, and Future Work](<Handoff, Reflection, and Future Work>)
 
 ## Recommended
@@ -34,7 +35,6 @@
 - [Meeting Notes & Decisions Log](<Meeting Notes & Decisions Log>)
 - [Demo Scripts](<Demo Scripts>)
 - [Deployment Guide](<Deployment Guide>)
-- [User Guide](<User Guide>)
 - [How it Works](<How it Works>)
 - [Ethics, Accessibility, & Inclusive Design](<Ethics, Accessibility, & Inclusive Design>)
 - [GenAI Usage Log & Citations](<GenAI Usage Log & Citations>)
