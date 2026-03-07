@@ -3,7 +3,7 @@ _Owner: OSU Visualization Team | Last updated: 2026-03-07 | Status: Draft_
 # User Guide
 
 > **Alpha Software — Phase 2 (Winter Term 2026)**
-> This application is under active development. Some features described in this guide are placeholders or require backend components that may not yet be deployed at the time of writing. Sections marked with a callout block indicate functionality owned by the backend team.
+> This application is under active development. Some features described in this guide are placeholders or require backend components that may not yet be deployed at the time of writing. Sections marked with a callout block need more details.
 
 ## Introduction
 
