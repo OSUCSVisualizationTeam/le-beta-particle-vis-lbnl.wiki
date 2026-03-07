@@ -17,10 +17,52 @@ cd le-beta-particle-vis-lbnl
 
 ## Run locally (Desktop GUI)
 
-TBD
+### 1. Create the conda environment
 
+```bash
+conda env create -f environment.yml   # creates the "mlccd_viz" environment
+conda activate mlccd_viz
+```
+
+### 2. Launch the application
+
+```bash
+python run_app.py
+```
+
+### 3. Run tests & linting (mirrors CI)
+
+```bash
+# Lint — fatal errors first, then all warnings
+flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=archive
+flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --exclude=archive
+
+# Unit tests
+PYTHONPATH=src pytest tests/
+```
+
+> TODO: Backend - document how to start the backend services once that workflow stabilises.
 
 ## Repo layout (conventions)
 
-TBD
+```
+le-beta-particle-vis-lbnl/
+├── run_app.py                  # Application entry point
+├── environment.yml             # Conda environment definition (mlccd_viz)
+│
+├── src/le_beta_vis/
+│   ├── common/                 # Shared models, services & utilities (re-exported via __init__.py)
+│   ├── config/                 # defaults.yaml and config bootstrap
+│   ├── frontend/               # PySide6 desktop GUI
+│   │   ├── views/              #   View layer (QWidgets)
+│   │   ├── viewmodels/         #   ViewModel layer (pure Python, no Qt types)
+│   │   ├── widgets/            #   Reusable custom widgets
+│   │   └── fitsconverters/     #   FITS-to-image conversion helpers
+│   ├── backend/                # Unattended processing pipeline & DB schema
+│   └── resources/              # Icons and other static assets
+│
+├── tests/                      # Unit tests (ViewModels & services; no QApplication)
+├── wiki/                       # Project documentation (mirrors GitHub wiki)
+└── archive/                    # Historical artifacts and experiments
+```
 
