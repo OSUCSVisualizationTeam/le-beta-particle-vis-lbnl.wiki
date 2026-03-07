@@ -117,7 +117,7 @@ The Raw Data Analysis tab is for interactive, manual inspection of FITS files fr
 
 If the FITS file contains multiple Header Data Units (HDU), a **mosaic strip** appears at the top showing thumbnails of all HDUs. Click any thumbnail to switch to that HDU. Single-HDU files hide the mosaic strip.
 
-![Raw data loaded](raw-data-loaded.png)
+<!-- ![Raw data loaded](raw-data-loaded.png) -->
 
 ![Mosaic strip for multi-HDU files](mosaic-strip.png)
 
@@ -176,6 +176,13 @@ The zoom range is 0.1x to 1000x. The zoom step factor is configurable via `gui:r
 
 ### Energy Thresholding
 
+<table>
+<tr valign="top">
+<td width="51">
+<img src="vertical-range-control.png" alt="Energy thresholding control" width="51">
+</td>
+<td>
+
 The **VerticalRangeControl** on the left toolbar sets the visible energy range. It consists of:
 
 - **Top spinbox** — The upper energy threshold (keV).
@@ -188,7 +195,9 @@ Pixels with energy values outside the selected range are clipped (appear as the 
 
 The absolute range labels at the top and bottom show the full data range of the loaded image.
 
-![Energy thresholding control](vertical-range-control.png)
+</td>
+</tr>
+</table>
 
 ### Colormaps
 
@@ -470,7 +479,7 @@ Some features require components that may not be installed or running:
 
 - **Non-square ROIs** are internally zero-padded to a square matrix for the LBNL classical extractor (10x10 output).
 - **Filtering Pipeline** in the Raw Data Analysis right sidebar is not yet implemented (planned for a future phase).
-- **Classification models** are not bundled with the application. The current models are tritium-focused; multi-class classification is planned for the future.
+- **Classification models** are not bundled with the application. The current models are tritium-focused.
 - **Export for Training** is a placeholder — the backend integration is not yet complete.
 - **Single ROI only** — Only one ROI can be active at a time. Drawing a new ROI replaces the previous one.
 - **Clustering timeout** defaults to 300 seconds. Large ROIs on high-resolution images may require increasing this value via `gui:raw_analysis:clustering_timeout_seconds`.
