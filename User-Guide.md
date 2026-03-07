@@ -176,9 +176,9 @@ The zoom range is 0.1x to 1000x. The zoom step factor is configurable via `gui:r
 
 ### Energy Thresholding
 
-<table>
+<table border=0>
 <tr valign="top">
-<td width="51">
+<td width="100">
 <img src="vertical-range-control.png" alt="Energy thresholding control">
 </td>
 <td>
