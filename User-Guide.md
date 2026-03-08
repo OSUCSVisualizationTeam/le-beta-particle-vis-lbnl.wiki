@@ -79,15 +79,6 @@ conda activate mlccd_viz
 
 ---
 
-## Running the Backend Service
-
-> **Placeholder for Troy**
-> The backend Event Persistence Service (EPS) must be running for the Historical Event Analysis mode to display real data. Without a running EPS, the frontend falls back to a no-op repository and displays no events. The terminal will log a warning: `NoOpEventRepository: no EPS connection available`.
->
-> Refer to the backend team's deployment documentation for instructions on starting the EPS, configuring ZMQ endpoints, and verifying database connectivity.
-
----
-
 ## Starting the Frontend Application
 
 Activate the environment and launch:
