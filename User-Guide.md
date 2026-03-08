@@ -49,8 +49,20 @@ cd le-beta-particle-vis-lbnl
 
 ### Backend Environment Setup
 
-> **Placeholder for Troy**
-> The backend services (Event Persistence Service, classification models, database) are maintained by the backend team. Refer to their documentation for setup instructions, including database configuration, Redis, and model weight installation.
+To initialize the MySQL database that is utilized by the Event Persistence Service and backend, you will need to compose the Docker container either locally or on a dedicated server.
+
+Under the database-docker directory in the project, add a new file named .env and insert the following:
+```
+DB_ROOT_PASSWORD=PasswordOfYourChoice
+```
+
+Now with Docker installed, under the database-docker directory:
+```bash
+docker-compose up -d
+```
+
+This will initialize the MySQL Docker container running on the MySQL port with the root password matching what is in the .env file. 
+The DDL eventPersistence.sql file under init-scripts will run automatically to ensure all relevant tables and procedures the program needs are instantiated and running. 
 
 ### Frontend Environment Setup
 
@@ -265,12 +277,12 @@ The Historical Event Analysis tab lets you browse and inspect particle events th
 
 ### Event Persistence Service
 
-> **Placeholder for Troy**
-> The Historical Analysis mode requires a running Event Persistence Service (EPS). The frontend communicates with the EPS via ZMQ IPC sockets (configurable via `eps:cluster_ipc`, `eps:fits_ipc`, `eps:command_ipc`).
->
-> If the EPS is unreachable, the frontend falls back to a `NoOpEventRepository`. The timeout for ZMQ operations is 5000 ms by default (`eps:timeout_ms`).
->
-> Refer to the backend team's documentation for EPS deployment and configuration.
+The Historical Analysis mode requires a running Event Persistence Service (EPS). The frontend communicates with the EPS via ZMQ IPC sockets (configurable via `eps:cluster_ipc`, `eps:fits_ipc`, `eps:command_ipc`).
+
+The EPS and File Ingest service run automatically at application start and exit gracefully when the application is closed. 
+
+If the EPS is unreachable (Most likely due to unreachable configured endpoints on different platforms), the frontend falls back to a `NoOpEventRepository`. The timeout for ZMQ operations is 5000 ms by default (`eps:timeout_ms`).
+
 
 ### Quick Filter Bar
 
