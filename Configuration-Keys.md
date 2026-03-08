@@ -4,7 +4,8 @@ This document serves as the authoritative registry for all configuration keys us
 
 | Namespace | Key | Type | Default Value | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **global:db** | `connection_string` | String | `mysql://localhost/le_beta_vis` | Database connection URI for the Event Persistence Service. |
+| **global:db** | `hostname` | String | `localhost` | Database host for the Event Persistence Service. |
+| **global:db** | `database` | String | `le_beta_vis` | Database name for the Event Persistence Service. |
 | **global:db** | `username` | String | `root` | Username for database connection. |
 | **global:db** | `password` | String | `root` | Password for database connection. |
 | **global:physics** | `kev_conversion` | Float | `1.02857e-5` | Constant factor to convert raw charge values (ADU) to energy (keV). Depends on sensor hardware. |
