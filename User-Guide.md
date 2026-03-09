@@ -440,17 +440,19 @@ For a complete list of all configuration keys, their types, defaults, and descri
 
 ### The Historical Analysis tab shows no events
 
-> **Placeholder for Troy**
-> The most common cause is that the Event Persistence Service (EPS) is not running. Check your terminal for messages like:
-> ```
-> NoOpEventRepository: no EPS connection available
-> ```
-> This means the frontend could not connect to the EPS and fell back to a no-op repository.
+
+The most common cause is that the Event Persistence Service (EPS) is not running. Check your terminal for messages like:
+```
+NoOpEventRepository: no EPS connection available
+```
+This means the frontend could not connect to the EPS and fell back to a no-op repository.
 
 Additional checks:
 
 - Verify that the `eps:cluster_ipc`, `eps:fits_ipc`, and `eps:command_ipc` configuration keys point to the correct ZMQ endpoints.
-- Ensure the database is accessible and contains classified events.
+- These endpoints should follow the defaults (i.e. ipc:///tmp/EPCFits.ipc) on Linux and MacOS, ipc://EPCFits.ipc on Windows (Remove /tmp/).
+- The database connection settings will need to be adjusted for any changes to the Docker .env password. 
+- Ensure the database is accessible and contains classified events (from frontend storage, or from the file ingest automatically saving them).
 - Try increasing `eps:timeout_ms` if you suspect network latency.
 
 ### Settings are behaving unexpectedly
