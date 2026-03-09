@@ -41,7 +41,16 @@ flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statist
 PYTHONPATH=src pytest tests/
 ```
 
-> TODO: Backend - document how to start the backend services once that workflow stabilises.
+### Database Setup
+
+Under the database-docker directory in the project, add a new file named .env and insert the following:
+```
+DB_ROOT_PASSWORD=PasswordOfYourChoice
+```
+Now with Docker installed, under the database-docker directory to launch the local MySQL server:
+```bash
+docker-compose up -d
+```
 
 ## Repo layout (conventions)
 
