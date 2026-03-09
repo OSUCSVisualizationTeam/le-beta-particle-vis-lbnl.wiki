@@ -47,22 +47,17 @@ git clone https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl.gi
 cd le-beta-particle-vis-lbnl
 ```
 
-### Backend Environment Setup
-
-To initialize the MySQL database that is utilized by the Event Persistence Service and backend, you will need to compose the Docker container either locally or on a dedicated server.
+### Database Setup
 
 Under the database-docker directory in the project, add a new file named .env and insert the following:
 ```
 DB_ROOT_PASSWORD=PasswordOfYourChoice
 ```
 
-Now with Docker installed, under the database-docker directory:
+Under the database-docker directory to start local MySQL server :
 ```bash
 docker-compose up -d
 ```
-
-This will initialize the MySQL Docker container running on the MySQL port with the root password matching what is in the .env file. 
-The DDL eventPersistence.sql file under init-scripts will run automatically to ensure all relevant tables and procedures the program needs are instantiated and running. 
 
 ### Frontend Environment Setup
 
