@@ -1,4 +1,4 @@
-_Owner: OSU Visualization Team | Last updated: 2026-02-08 | Status: Active_
+_Owner: OSU Visualization Team | Last updated: 2026-03-10 | Status: Active_
 
 # Coding Style Guide
 
@@ -124,6 +124,7 @@ Name tests so the reason for failure is obvious in the CI logs.
 Every function needs a description. Focus on **intent** (Why) rather than just implementation (What).
 
 *   **Official Link:** [Google Style Guide](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)
+*   **Enforcement:** `docformatter` runs automatically as a pre-commit hook and reformats docstrings to Google style on every commit (see [§16](#16-pre-commit-hooks-auto-formatting)).
 
 ```python
 def calculate_keV(adu_value: float) -> float:
@@ -167,11 +168,38 @@ Our environment is defined in `environment.yml`.
 
 ---
 
-## ✅ 16. PR Checklist (Do this before submitting!)
+## 🔧 16. Pre-commit Hooks (Auto-formatting)
 
-1.  [ ] **Linting:** Run the CI-identical commands:
-    *   `flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics` (Checks for syntax/logic errors)
-    *   `flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics` (Checks for style/complexity)
+The project enforces code style automatically at commit time via [pre-commit](https://pre-commit.com/). Three hooks run in order on every `git commit`:
+
+| Order | Tool | What it does |
+| :--- | :--- | :--- |
+| 1 | `autopep8` | Auto-formats code to PEP 8 (line length 127, fixes `== None` → `is None`) |
+| 2 | `docformatter` | Reformats docstrings to Google style |
+| 3 | `flake8` | Lints `src/` — commit is blocked if errors remain |
+
+**If a formatter modifies a file, the commit is aborted.** Review the diff with `git diff`, then re-stage and commit again. This keeps formatting changes visible and intentional.
+
+All settings (line length 127, complexity 10, Google style) are defined in a single source of truth: `pyproject.toml`. Do not add `--max-line-length` or similar flags to ad-hoc flake8/autopep8 invocations — let the config file drive them.
+
+After cloning or updating the environment, register the hooks once:
+
+```bash
+conda activate mlccd_viz
+pre-commit install
+```
+
+See the [README](../README.md#pre-commit-hooks) for platform-specific instructions (Linux, macOS, Windows).
+
+---
+
+## ✅ 17. PR Checklist (Do this before submitting!)
+
+1.  [ ] **Formatting & Linting:** Pre-commit hooks handle this automatically on `git commit`. To run manually across all files:
+    *   `pre-commit run --all-files`
+    *   Or run the CI-identical flake8 commands directly:
+        *   `flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics` (syntax/logic errors)
+        *   `flake8 src/ --count --exit-zero --statistics` (style/complexity — reads limits from `pyproject.toml`)
 2.  [ ] **Type Hints:** Every function has `: type` and `-> type`.
 3.  [ ] **No Loops:** Did you use NumPy vectorization for image math?
 4.  [ ] **Logging:** No empty `except:` blocks or `print()` statements.

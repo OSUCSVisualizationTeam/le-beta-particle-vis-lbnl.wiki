@@ -100,7 +100,7 @@ one logical group of bindings:
 Most callbacks use `Qt.QueuedConnection` to defer onto the main thread.
 Clustering callbacks use `Qt.AutoConnection` so the overlay shows immediately
 when `triggerClustering` runs on the main thread, while still queuing safely
-from the extractor background thread (see `CLAUDE.md` for rationale).
+from the extractor background thread.
 
 ```python
 # Example from _bindImageCallbacks()

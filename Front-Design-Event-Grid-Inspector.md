@@ -5,9 +5,16 @@ and inspecting classified particle events.
 
 ## Architecture
 
-- **EventGridWidget** — `QListView` in icon mode with a custom
-  `QStyledItemDelegate` for badge rendering, kinetic scrolling,
-  and configurable column constraints
+- **EventGridWidget** — `QListView` in icon mode with kinetic scrolling
+  and configurable column constraints; orchestrates `_EventItemDelegate`
+  but holds no business state (all event/selection state lives in
+  `HistoricalViewModel`)
+- **_EventItemDelegate** (`widgets/_event_item_delegate.py`) — internal
+  `QStyledItemDelegate` responsible solely for painting: background,
+  thumbnail, particle/confidence badges, and energy label. Extracted
+  into its own module to keep paint logic separate from grid
+  orchestration. Also owns the `CLUSTER_ROLE` and `THUMBNAIL_ROLE`
+  constants
 - **HistoricalEventInspector** — View (`QScrollArea`) displaying
   an `EnergyClusterWidget` thumbnail, rich-text detail label, and
   async histogram

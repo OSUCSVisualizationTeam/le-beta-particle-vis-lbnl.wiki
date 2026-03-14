@@ -21,8 +21,15 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:historical** | `grid_item_height` | Integer | `160` | Height (in pixels) of each event thumbnail cell in the Historical Analysis grid. |
 | **gui:historical** | `grid_item_width` | Integer | `140` | Width (in pixels) of each event thumbnail cell in the Historical Analysis grid. |
 | **gui:historical** | `grid_max_columns` | Integer | `3` | Maximum number of visible columns in the event grid. |
+| **gui:historical** | `thumbnail_colormap` | Enum (Str) | `viridis` | Colormap used for event grid thumbnail rendering. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
+| **gui:historical** | `eviction_distance` | Integer | `30` | Number of rows beyond the visible viewport before cached thumbnails are evicted. |
+| **gui:historical** | `scroll_prefetch_buffer` | Integer | `30` | Number of items to pre-fetch beyond the visible viewport on each side during scroll. Matches eviction_distance so pre-fetched items are never immediately evicted. |
+| **gui:historical** | `fits_cache_idle_seconds` | Integer | `60` | Seconds of scroll inactivity before the cached FITS HDU array is released from memory. Minimum enforced: 60. |
+| **gui:historical** | `thumbnail_max_workers` | Integer | `2` | Number of worker threads for async thumbnail generation. Minimum enforced: 2. |
 | **gui:historical** | `live_update_rate_ms` | Integer | `1000` | Refresh rate (in milliseconds) for the live monitoring dashboard. |
 | **gui:historical** | `mode` | Enum (Str) | `historical` | Operational mode of the Historical View. Values: `live`, `historical`. |
+| **gui:historical** | `prefetch_thumbnail_count` | Integer | `30` | Number of thumbnails to pre-fetch eagerly on initial load before scroll events are available. |
+| **gui:historical** | `thumbnail_smooth_scaling` | Boolean | `false` | Enable smooth (anti-aliased) scaling for event grid thumbnails. When false, nearest-neighbor interpolation preserves pixel boundaries. |
 | **gui:inspector** | `histogram_bins` | Integer | `50` | Number of bins to use when generating energy distribution histograms for selected events. |
 | **gui:mosaic** | `height` | Integer | `130` | Fixed height (in pixels) of the Mosaic View container strip. |
 | **gui:mosaic** | `scaling_function` | Enum (Str) | `log` | Transfer function used to render thumbnails. Values: `linear`, `log`, `sqrt`. |

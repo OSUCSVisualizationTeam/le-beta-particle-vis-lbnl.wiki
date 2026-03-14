@@ -23,6 +23,9 @@ classDiagram
         +get(key, default) Any
         +set(key, value) None
         +get_description(key) Optional~str~
+        +get_int(key, default, minimum, maximum) int
+        +get_float(key, default, minimum, maximum) float
+        +get_bool(key, default) bool
     }
     class YAMLBackedConfigurationService {
         -Path _yaml_path
@@ -150,6 +153,27 @@ as quoted strings back to the expected type.
 
 Enum values (e.g., `str` Enum) are normalized to their `.value` before
 storage so `yaml.safe_dump()` can serialize them.
+
+## Typed Getters
+
+`ConfigurationService` provides three **concrete** convenience methods that
+delegate to `get()` and handle type coercion and optional clamping.  Because
+they are concrete, every subclass (`YAMLBacked`, `Mock`, `RedisBacked`)
+inherits them automatically.
+
+| Method | Return type | Extras |
+|:-------|:-----------|:-------|
+| `get_int(key, default, *, minimum, maximum)` | `int` | Clamps to `[minimum, maximum]` when provided |
+| `get_float(key, default, *, minimum, maximum)` | `float` | Clamps to `[minimum, maximum]` when provided |
+| `get_bool(key, default)` | `bool` | Simple `bool()` coercion |
+
+```python
+# Before — manual cast + clamp
+max_workers = max(2, int(cfg.get("gui:historical:thumbnail_max_workers", 2)))
+
+# After — self-documenting
+max_workers = cfg.get_int("gui:historical:thumbnail_max_workers", 2, minimum=2)
+```
 
 ## Thread Safety
 
