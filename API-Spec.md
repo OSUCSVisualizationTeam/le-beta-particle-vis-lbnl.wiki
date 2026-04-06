@@ -62,7 +62,9 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "total_energy": float,
         "total_pixels": int,
         "fits_id": int,
-        "classification": string}
+        "classification": string,
+        "filename": string,
+        "date": datetime}
 
 - **Response**
     Storage of Cluster:
