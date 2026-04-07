@@ -1,6 +1,43 @@
-# Clustering Progress Tracking
+# Progress Overlays
 
-## Overview
+## ProgressOverlay Base Class
+
+`ProgressOverlay` (`widgets/ProgressOverlay.py`) is the reusable base
+for all modal progress indicators.  It covers its parent widget with a
+semi-transparent scrim, centers a frosted-glass card, and blocks all
+input to the content underneath.
+
+**Features:**
+- **Title** — configurable header text
+- **Spinner** — `ArcSpinner` for indeterminate operations
+- **Progress bar** — auto-switches from spinner on first `setProgress()` call
+- **Message** — optional text below the spinner (hidden when empty)
+- **Accessory slot** — `_accessoryLayout()` returns a `QVBoxLayout`
+  for subclass controls (e.g. Cancel button)
+
+**Colors** are defined in `theme.ProgressOverlayColors`.
+
+```mermaid
+classDiagram
+    class ProgressOverlay {
+        +showOverlay()
+        +hideOverlay()
+        +setProgress(value: float)
+        +setMessage(text: str)
+        #_accessoryLayout() QVBoxLayout
+    }
+    class ClusteringProgressOverlay {
+        +cancelRequested Signal
+    }
+    ProgressOverlay <|-- ClusteringProgressOverlay
+```
+
+## ClusteringProgressOverlay
+
+Extends `ProgressOverlay` with a Cancel button in the accessory slot.
+The `cancelRequested` signal is emitted when the button is clicked.
+
+### Overview
 
 The `ClusteringProgressOverlay` supports two display modes:
 

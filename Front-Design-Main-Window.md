@@ -39,6 +39,8 @@ classDiagram
         +setupMenuBar()
         -_setupFileMenu(menuBar)
         -_setupViewMenu(menuBar)
+        -_setupHelpMenu(menuBar)
+        -_onShowAbout()
     }
     class RawDataViewModel
     class HistoricalViewModel
@@ -89,3 +91,6 @@ sequenceDiagram
   helper for readability.
 - **`setupMenuBar` stays public** -- it follows the conventional Qt pattern
   and is called from `__init__`.
+- **Help → About** -- `_setupHelpMenu` adds an About action. On macOS it
+  uses `AboutRole` so the item appears in the application menu. The handler
+  `_onShowAbout` lazy-imports `AboutViewModel` and `AboutDialog`.

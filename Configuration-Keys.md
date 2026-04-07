@@ -21,7 +21,8 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:historical** | `grid_item_height` | Integer | `160` | Height (in pixels) of each event thumbnail cell in the Historical Analysis grid. |
 | **gui:historical** | `grid_item_width` | Integer | `140` | Width (in pixels) of each event thumbnail cell in the Historical Analysis grid. |
 | **gui:historical** | `grid_max_columns` | Integer | `3` | Maximum number of visible columns in the event grid. |
-| **gui:historical** | `thumbnail_colormap` | Enum (Str) | `viridis` | Colormap used for event grid thumbnail rendering. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
+| **gui:historical** | `grid_section_header_height` | Integer | `28` | Height (in pixels) of section header labels in the event grid. Headers display the observation date and source FITS filename. |
+| **gui:historical** | `thumbnail_colormap` | Enum (Str) | `viridis` | Colormap used for event grid thumbnail rendering. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`, `grayscale`. |
 | **gui:historical** | `eviction_distance` | Integer | `30` | Number of rows beyond the visible viewport before cached thumbnails are evicted. |
 | **gui:historical** | `scroll_prefetch_buffer` | Integer | `30` | Number of items to pre-fetch beyond the visible viewport on each side during scroll. Matches eviction_distance so pre-fetched items are never immediately evicted. |
 | **gui:historical** | `fits_cache_idle_seconds` | Integer | `60` | Seconds of scroll inactivity before the cached FITS HDU array is released from memory. Minimum enforced: 60. |
@@ -34,13 +35,15 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:mosaic** | `height` | Integer | `130` | Fixed height (in pixels) of the Mosaic View container strip. |
 | **gui:mosaic** | `scaling_function` | Enum (Str) | `log` | Transfer function used to render thumbnails. Values: `linear`, `log`, `sqrt`. |
 | **gui:mosaic** | `thumbnail_height` | Integer | `100` | Height (in pixels) of the individual thumbnail images inside the strip. Width is calculated dynamically. |
+| **gui:raw_analysis** | `auto_range_on_load` | Boolean | `false` | When true, automatically set the visualization range to the full data extent each time a new HDU is rendered. |
 | **gui:raw_analysis** | `box_select_border_width` | Integer | `2` | Border width (in pixels) for the box selection ROI rectangle. |
 | **gui:raw_analysis** | `box_select_color` | String | `#00BFFF` | CSS color for the box selection ROI rectangle border and fill. |
 | **gui:raw_analysis** | `cluster_extractor_method` | Enum (Str) | `lbnl_classical` | Backend algorithm for cluster extraction. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `general`. |
 | **gui:raw_analysis** | `cluster_thumbnail_use_colormap` | Boolean | `true` | When enabled, cluster thumbnails use the active colormap via OpenCVBasedConverter instead of grayscale. |
 | **gui:raw_analysis** | `clustering_threshold` | Float | `4.0` | Signal-to-noise ratio (sigma multiplier) used for identifying event clusters. |
 | **gui:raw_analysis** | `clustering_timeout_seconds` | Integer | `300` | Maximum time (in seconds) before a running cluster extraction is aborted. A warning dialog is shown on timeout. |
-| **gui:raw_analysis** | `default_colormap` | Enum (Str) | `viridis` | Initial colormap applied when opening a new FITS file. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`. |
+| **gui:raw_analysis** | `default_colormap` | Enum (Str) | `viridis` | Initial colormap applied when opening a new FITS file. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`, `grayscale`. |
+| **gui:raw_analysis** | `default_scaling_function` | Enum (Str) | `linear` | Transfer function applied when rendering the main Raw Data View. Values: `linear`, `log`, `sqrt`. |
 | **gui:raw_analysis** | `display_energy_in_kev` | Boolean | `true` | Display cluster energy in keV. When false, displays raw ADU values. |
 | **gui:raw_analysis** | `filter_gaussian_sigma` | Float | `1.5` | Sigma (radius) value for the interactive Gaussian blur filter. |
 | **gui:raw_analysis** | `magnifier_default_factor` | Float | `3.0` | Initial magnification factor when the magnifier tool is activated. |

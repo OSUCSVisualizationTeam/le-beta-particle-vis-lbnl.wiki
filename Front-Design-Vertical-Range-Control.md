@@ -96,6 +96,21 @@ An event filter on the slider intercepts `MouseMove` events. It computes the
 float keV value from the cursor's vertical position and shows a styled HTML
 tooltip via `QToolTip.showText()`.
 
+The tooltip stylesheet is **not** defined locally — both the HTML span used
+by `_getTooltipText` and the `QToolTip { ... }` rule embedded in the
+`AUTO_RANGE_BUTTON` stylesheet pull from `theme.TooltipStyle`:
+
+| Constant | Use |
+|---|---|
+| `TooltipStyle.BODY` | Property body, embedded in HTML `<span style='…'>` wrappers and inside `QToolTip { … }` rules |
+| `TooltipStyle.QSS` | Convenience full rule (`QToolTip { BODY }`) for direct insertion into widget stylesheets |
+
+Centralizing here ensures the toolbar buttons in `RawDataView` (which used
+to render bold tooltips because they inherited their parent's
+`font-weight: bold`) match the auto-range button's clean style. A future
+issue will move all of this into a single global QSS sheet — until then,
+`TooltipStyle` is the single source of truth.
+
 ## Dynamic Gradient Compression
 
 **Issue:** [#90](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/90)

@@ -54,10 +54,30 @@ sequenceDiagram
     VM->>VM: _notify_roi_changed()
     VM-->>RDV: roi_changed callback
     RDV->>BSI: setRect(top, left, bottom, right)
+    RDV->>RDV: rightSidebarTabs.setCurrentIndex(roiInfoTabIndex)
 ```
 
 If the drag area is zero-size (Shift+click without dragging), `boxSelectClicked` is
 emitted instead.
+
+## ROI Info Tab Auto-Switch
+
+When a Shift+drag commits a new ROI, `RawDataView._onBoxSelectionCompleted`
+also switches the right sidebar to the **ROI Info** tab. This is an explicit
+user-gesture response: programmatic ROI mutations (e.g. `clearRois` from
+elsewhere in the View) do **not** trigger the switch — those flow through
+`_updateBoxSelection`, which leaves tab focus alone.
+
+The tab index is captured at construction time:
+
+```python
+self._roiInfoTabIndex = self._rightSidebarTabs.addTab(
+    self._buildRoiInfoTab(), self.tr("ROI Info")
+)
+```
+
+Storing the index returned by `addTab` avoids hardcoding a magic number and
+keeps the switch resilient if tab order changes in the future.
 
 ## Left-Click Pan
 

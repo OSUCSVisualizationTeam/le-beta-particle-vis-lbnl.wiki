@@ -32,7 +32,7 @@ sequenceDiagram
     VM->>Svc: evict(keep_keys)
     Svc->>Worker: submit(_load_worker)
     Worker->>Worker: extract data (in-memory or FITS)
-    Worker->>Worker: generate_cluster_thumbnail()
+    Worker->>Worker: generate_cluster_thumbnail(pad_to_square=True)
     Worker-->>Svc: store in cache
     Worker-->>VM: on_ready(key, ndarray)
     VM-->>View: _enqueueThumbnail(key, ndarray)
@@ -41,6 +41,18 @@ sequenceDiagram
     View->>Grid: updateThumbnail(index, QPixmap)
     Grid->>Grid: item.setData(pixmap, THUMBNAIL_ROLE)
 ```
+
+## Square-Padded Thumbnails
+
+`_load_worker` calls `generate_cluster_thumbnail(..., pad_to_square=True)`
+so the cached `ndarray` is always square (`max(H, W) × max(H, W)`).
+This is required because `_EventItemDelegate._paint_thumbnail` paints the
+resulting `QPixmap` into a square cell via `painter.drawPixmap(rect, pixmap)`
+with no aspect-ratio hint — without padding, narrow clusters would be
+stretched to fill the cell. Pre-squaring the cached buffer keeps the delegate
+simple and the historical grid visually correct. See the
+[Energy Cluster Widget](Front-Design-Energy-Cluster-Widget) page for details
+on the padding strategy.
 
 ## Thread Safety
 

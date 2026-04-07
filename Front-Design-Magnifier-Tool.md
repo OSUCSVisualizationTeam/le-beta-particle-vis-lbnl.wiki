@@ -63,7 +63,7 @@ The overlay consists of two adjacent areas:
 |                     | Min:  0.012 keV  |
 |   Magnified Image   | Max:  1.340 keV  |
 |   (127 x 127 px)    | Val:  0.530 keV  |
-|                     |                  |
+|                     | Zoom: 3.0x       |
 |                     | Arrow keys: move |
 |                     | Scroll: zoom     |
 +---------------------+------------------+
@@ -72,9 +72,10 @@ The overlay consists of two adjacent areas:
 - **Left:** A square showing the cropped and upscaled source region. Blue 2 px
   border. The effective source side is `displaySize / magnificationFactor`
   (minimum 9 px).
-- **Right:** Translucent black panel (120 x 60 px) with Min, Max, and Central
-  values formatted in scientific notation with the configured unit label
-  (`keV`). Optional hint lines appear below in gray.
+- **Right:** Translucent black panel with Min, Max, Central values, and Zoom
+  factor formatted in scientific notation with the configured unit label
+  (`keV`). The zoom label updates in real-time as the magnification changes.
+  Optional hint lines appear below in gray.
 
 ## Source Data Pipeline
 

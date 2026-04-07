@@ -8,6 +8,7 @@ callbacks and marshal updates to the Qt main thread with
 
 | Document | Description |
 |---|---|
+| [Raw Data View](<Front-Design-Raw-Data-View>) | Overview of the Raw Data Analysis tab — layout map, sidebar tabs, and cross-links to every feature |
 | [Mosaic View](<Front-Design-Mosaic-View>) | HDU thumbnail strip navigation |
 | [Colormapping](<Front-Design-Colormapping>) | FITS-to-RGB rendering pipeline |
 | [Magnifier Tool](<Front-Design-Magnifier-Tool>) | Raw pixel magnification overlay |

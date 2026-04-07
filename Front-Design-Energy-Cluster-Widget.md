@@ -47,8 +47,10 @@ sequenceDiagram
     participant QP as QPixmap
 
     Caller->>ECW: to_pixmap(data, colormap, size)
-    ECW->>Gen: generate_cluster_thumbnail(data, colormap)
-    Gen-->>ECW: uint8 ndarray (2D or 3D)
+    ECW->>Gen: generate_cluster_thumbnail(data, colormap, pad_to_square=True)
+    Gen->>Gen: render buffer (Fast or OpenCV converter)
+    Gen->>Gen: pad shorter axis to square with zeros
+    Gen-->>ECW: uint8 ndarray (square, 2D or 3D)
     ECW->>QI: QImage(buffer, w, h, format)
     ECW->>QP: QPixmap.fromImage(q_img.copy())
     alt size provided
@@ -56,3 +58,17 @@ sequenceDiagram
     end
     QP-->>Caller: QPixmap
 ```
+
+## Aspect Ratio Preservation
+
+`to_pixmap` always passes `pad_to_square=True` to `generate_cluster_thumbnail`.
+The shorter axis of a non-square cluster (e.g. a `3 × 9` strip) is padded
+symmetrically with zeros so the buffer reaching `QImage` is square. Black
+is the correct fill colour: both rendering paths (`FastPixmapConverter` and
+`OpenCVBasedConverter`) map a zero-energy pixel to black, so padding pixels
+are visually indistinguishable from genuine empty cells, and the dark
+container background masks any seam.
+
+This means downstream consumers can paint the resulting `QPixmap` into a
+square cell without aspect-ratio hints and the cluster still renders
+correctly centered, instead of being horizontally or vertically stretched.

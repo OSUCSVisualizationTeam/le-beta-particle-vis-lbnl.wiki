@@ -61,13 +61,21 @@ local maximum, giving thumbnails auto-leveled contrast.
 
 ## Colormaps
 
-The `Colormap` enum exposes eight values:
+The `Colormap` enum exposes nine values:
 
-`VIRIDIS` | `PLASMA` | `INFERNO` | `MAGMA` | `JET` | `BONE` | `HOT` | `COOL`
+`VIRIDIS` | `PLASMA` | `INFERNO` | `MAGMA` | `JET` | `BONE` | `HOT` | `COOL` | `GRAYSCALE`
 
 `get_cv2_colormap_id()` and `generate_gradient_pixmap()` both use **lazy
 `import cv2`** so the module can be imported in headless CI without OpenCV
 installed.
+
+### Grayscale Mode
+
+When `Colormap.GRAYSCALE` is selected, `OpenCVBasedConverter._colorize()` skips
+`cv2.applyColorMap` and returns an RGB array where R=G=B equals the normalized
+uint8 value. The output shape remains `(H, W, 3)` so the View's
+`QImage.Format_RGB888` path is unaffected. Similarly, `generate_gradient_array()`
+produces a white-to-black gradient without importing cv2.
 
 ## Scaling Functions
 
@@ -78,6 +86,28 @@ The `ScalingFunction` enum (`interface.py`):
 | `LINEAR` | `x / max` |
 | `LOG` | `log1p(x) / log1p(max)` |
 | `SQRT` | `sqrt(x) / sqrt(max)` |
+
+## Scaling Selector
+
+The active scaling function is controlled from the UI via the Scaling dropdown
+in the Visualization tab. It is stored in `RawDataViewModel._scalingFunction`
+and passed to `converter.convert()` on every render.
+
+```mermaid
+sequenceDiagram
+    participant View as RawDataView
+    participant VM as RawDataViewModel
+    participant Conv as OpenCVBasedConverter
+
+    View->>VM: setScalingFunction("log")
+    VM->>VM: _scalingFunction = LOG
+    VM->>VM: _request_render()
+    VM->>Conv: convert(data, cmap, vrange, scaling=LOG)
+    Conv->>Conv: _scale(LOG, max_val)
+    Conv-->>VM: RGB buffer
+    VM->>VM: _notify_image_changed()
+    VM-->>View: image_changed callback
+```
 
 ## Gradient Generation
 
@@ -103,6 +133,7 @@ range slider.
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `gui:raw_analysis:default_colormap` | String | `viridis` | Initial colormap for the main view |
+| `gui:raw_analysis:default_scaling_function` | Enum (Str) | `linear` | Transfer function for main Raw Data View |
 | `gui:raw_analysis:vis_range_min` | Float | `0.0` | Lower keV threshold |
 | `gui:raw_analysis:vis_range_max` | Float | `20.0` | Upper keV threshold |
 | `global:physics:kev_conversion` | Float | `1.02857e-5` | ADU-to-keV conversion factor |
