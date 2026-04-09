@@ -30,7 +30,7 @@ Stores isolated event data.
 ## Configuration Schema
 Configuration uses a hierarchical namespace key-value structure, validated by JSON Schema.
 
--   **global:** (e.g., `global:db:connection_string`, `global:redis:host`)
+-   **global:** (e.g., `global:db:connection_string`, `global:physics:kev_conversion`)
 -   **pipeline:** (Settings for unattended processing)
 -   **gui:** (e.g., `gui:raw_analysis:default_colormap`, `gui:export:default_path`)
 -   **eps:** EPS endpoints

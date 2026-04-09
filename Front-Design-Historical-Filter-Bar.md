@@ -108,9 +108,51 @@ sequenceDiagram
     Dlg->>FBVM: end_datetime = endEdit.toPython()
 ```
 
-The dates are stored in the ViewModel but **not yet sent to the
-EPS** — `ClusterQueryFilter` does not have date fields. See the
-TODO in `EPSDataClasses.py` for the wiring plan.
+Dates are stored in the ViewModel as `datetime` objects (the
+`start_datetime`/`end_datetime` setters reject anything else with a
+`TypeError`) and forwarded to `ClusterQueryFilter` via `build_filter()`.
+`ClusterQueryFilter.to_eps_dict()` serializes them to MySQL DATETIME
+literal strings (`'YYYY-MM-DD HH:MM:SS'`) immediately before
+`socket.send_json`, where they bind to the
+`fits_files.date BETWEEN %s AND %s` clause in `EPS.retrieve_clusters`.
+
+### Date Type Pipeline
+
+`datetime` is the canonical type at every layer above the JSON wire.
+Validation runs at each seam, so a bad value is rejected at the
+nearest boundary instead of producing a confusing MySQL error.
+
+| Layer | Type | Validation |
+|-------|------|------------|
+| `QDateTimeEdit.dateTime().toPython()` | `datetime.datetime` (naive) | Qt produces minute-precision datetimes |
+| `HistoricalFilterBarViewModel.start_datetime` / `end_datetime` | `Optional[datetime]` | Setter raises `TypeError` on non-datetime |
+| `ClusterQueryFilter.date_start` / `date_end` | `Optional[datetime]` | `__post_init__` raises `TypeError` / `ValueError` |
+| `to_eps_dict()["date"]["start"]` / `["end"]` | `str` (`'YYYY-MM-DD HH:MM:SS'`) | `strftime("%Y-%m-%d %H:%M:%S")` |
+| EPS `_parse_date_filter` | `datetime` (re-parsed) | `strptime` rejects malformed strings; enforces ordering |
+| `cursor.execute("... BETWEEN %s AND %s", (start_dt, end_dt))` | `datetime` bound to MySQL DATETIME | mysql.connector handles binding |
+
+```mermaid
+sequenceDiagram
+    participant Dlg as AdvancedFilterDialog
+    participant FBVM as FilterBarViewModel
+    participant CQF as ClusterQueryFilter
+    participant Repo as ZMQBasedEventRepository
+    participant EPS as EventPersistenceService
+
+    Dlg->>FBVM: start_datetime = datetime(...)
+    Note over FBVM: setter enforces<br/>isinstance(value, datetime)
+    Dlg->>FBVM: end_datetime = datetime(...)
+    Dlg->>FBVM: apply()
+    FBVM->>CQF: ClusterQueryFilter(date_start=..., date_end=...)
+    Note over CQF: __post_init__ validates<br/>type and ordering
+    FBVM->>Repo: query_clusters(qf)
+    Repo->>CQF: to_eps_dict()
+    CQF-->>Repo: {"date": {"start": "YYYY-MM-DD HH:MM:SS", ...}}
+    Repo->>EPS: socket.send_json(request)
+    EPS->>EPS: _parse_date_filter(date)
+    Note over EPS: strptime re-validates<br/>format + ordering
+    EPS->>EPS: cursor.execute("... BETWEEN %s AND %s", (start_dt, end_dt))
+```
 
 ## Energy Conversion
 
@@ -130,16 +172,24 @@ project convention.
 
 `_PRESET_TO_HOURS` maps each preset key to hours:
 
-| Key | Hours |
-|-----|-------|
-| `24h` | 24 |
-| `3d` | 72 |
-| `7d` | 168 |
-| `30d` | 720 |
+| Key | Hours | Behavior |
+|-----|-------|----------|
+| `all` | —  | No date filter (EPS omits the `BETWEEN` clause) |
+| `24h` | 24 | Last 24 hours from now |
+| `3d` | 72 | Last 3 days from now |
+| `7d` | 168 | Last 7 days from now |
+| `30d` | 720 | Last 30 days from now |
+| `custom` | — | Explicit `[start, end]` supplied by the Advanced Filter Dialog |
+
+Each windowed preset re-resolves `[now-window, now]` at Apply time, so
+clicking Apply after leaving the app idle always queries the most recent
+window. `all` clears both datetimes so `build_filter()` omits the date
+field entirely. `custom` preserves whatever datetimes the Advanced Filter
+Dialog wrote — a subsequent inline-bar Apply does **not** overwrite them.
 
 ## Configuration Keys
 
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
-| `gui:historical:default_query_hours` | Int | 24 | Default time preset |
+| `gui:historical:default_time_preset` | Enum (`all`, `24h`, `3d`, `7d`, `30d`) | `all` | Preset selected when opening the Historical Analysis view |
 | `gui:raw_analysis:display_energy_in_kev` | Bool | true | Energy unit (keV vs ADU) |

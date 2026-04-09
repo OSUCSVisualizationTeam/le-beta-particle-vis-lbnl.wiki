@@ -10,13 +10,10 @@ This document serves as the authoritative registry for all configuration keys us
 | **global:db** | `password` | String | `root` | Password for database connection. |
 | **global:physics** | `kev_conversion` | Float | `1.02857e-5` | Constant factor to convert raw charge values (ADU) to energy (keV). Depends on sensor hardware. |
 | **global:physics** | `ped_width` | Integer | `1400` | Pedestal width (background noise level in ADU) used as the base for sigma-threshold clustering. |
-| **global:redis** | `channel_events` | String | `events/new_class` | Redis channel name for broadcasting new classification events. |
-| **global:redis** | `host` | String | `localhost` | Hostname of the Redis server used for Pub/Sub messaging. |
-| **global:redis** | `port` | Integer | `6379` | Port number of the Redis server. |
 | **gui:export** | `default_path` | Directory Path | `~/Data` | Default file system path presented in the "Save As" dialog. |
 | **gui:export** | `image_format` | String | `png` | Preferred file format for exporting plots and images. |
 | **gui:historical** | `classification_threshold` | Float | `0.75` | Min confidence for positive classification in the Historical Analysis grid and inspector. |
-| **gui:historical** | `default_query_hours` | Integer | `24` | Default lookback period (in hours) when opening the Historical Analysis view. |
+| **gui:historical** | `default_time_preset` | Enum (`all`, `24h`, `3d`, `7d`, `30d`) | `all` | Default time-range preset selected when opening the Historical Analysis view. `all` disables the date filter; windowed presets resolve to a `[now-window, now]` range each time they are applied. |
 | **gui:historical** | `grid_default_columns` | Integer | `2` | Default number of visible columns in the event grid. |
 | **gui:historical** | `grid_item_height` | Integer | `160` | Height (in pixels) of each event thumbnail cell in the Historical Analysis grid. |
 | **gui:historical** | `grid_item_width` | Integer | `140` | Width (in pixels) of each event thumbnail cell in the Historical Analysis grid. |
