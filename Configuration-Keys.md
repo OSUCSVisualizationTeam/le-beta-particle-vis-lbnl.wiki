@@ -24,8 +24,6 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:historical** | `scroll_prefetch_buffer` | Integer | `30` | Number of items to pre-fetch beyond the visible viewport on each side during scroll. Matches eviction_distance so pre-fetched items are never immediately evicted. |
 | **gui:historical** | `fits_cache_idle_seconds` | Integer | `60` | Seconds of scroll inactivity before the cached FITS HDU array is released from memory. Minimum enforced: 60. |
 | **gui:historical** | `thumbnail_max_workers` | Integer | `2` | Number of worker threads for async thumbnail generation. Minimum enforced: 2. |
-| **gui:historical** | `live_update_rate_ms` | Integer | `1000` | Refresh rate (in milliseconds) for the live monitoring dashboard. |
-| **gui:historical** | `mode` | Enum (Str) | `historical` | Operational mode of the Historical View. Values: `live`, `historical`. |
 | **gui:historical** | `prefetch_thumbnail_count` | Integer | `30` | Number of thumbnails to pre-fetch eagerly on initial load before scroll events are available. |
 | **gui:historical** | `thumbnail_smooth_scaling` | Boolean | `false` | Enable smooth (anti-aliased) scaling for event grid thumbnails. When false, nearest-neighbor interpolation preserves pixel boundaries. |
 | **gui:inspector** | `histogram_bins` | Integer | `50` | Number of bins to use when generating energy distribution histograms for selected events. |
@@ -60,3 +58,24 @@ This document serves as the authoritative registry for all configuration keys us
 | **eps** | `fits_ipc` | String | `ipc:///tmp/EPCFits.ipc` | ZMQ IPC address for the EPS FITS socket. |
 | **eps** | `command_ipc` | String | `ipc:///tmp/EPCCommand.ipc` | ZMQ IPC address for the EPS command socket. |
 | **eps** | `timeout_ms` | Integer | `5000` | Timeout in milliseconds for ZMQ send/receive operations against the EPS. |
+| **event_handler** | `zmq_pub_endpoint` | String | `ipc:///tmp/EPCEvents.ipc` | IPC address bound by the EPS publisher and connected to by the frontend `ZMQEventHandlerSource`. |
+| **event_handler** | `default_queue_size` | Integer | `100` | Default per-event-type bounded queue capacity used by `EventDispatchQueue`. |
+| **event_handler** | `default_overflow_policy` | Enum (`drop_oldest`, `drop_newest`, `block`) | `drop_oldest` | Strategy applied when a per-event-type queue fills. |
+| **event_handler** | `default_coalesce_ms` | Integer | `0` | Default coalesce window in milliseconds for batched delivery via `register_batch_callback`. `0` disables coalescing. |
+| **event_handler** | `default_throttle_ms` | Integer | `0` | Default trailing-edge throttle in milliseconds. `0` disables throttling. |
+| **event_handler** | `worker_join_timeout_ms` | Integer | `2000` | Per-worker join timeout during `EventHandler.shutdown()`. |
+| **event_handler** | `reconnect_backoff_ms_min` | Integer | `250` | Minimum reconnect delay for `ZMQEventHandlerSource` after a recv error. |
+| **event_handler** | `reconnect_backoff_ms_max` | Integer | `8000` | Maximum reconnect delay (exponential backoff cap) for `ZMQEventHandlerSource`. |
+| **event_handler** | `logging_handler_min_level` | String | `WARNING` | Minimum log level forwarded by `ZMQEventLoggingHandler`. |
+| **gui:livemode** | `colormap` | Enum | `inferno` | Colormap for Live Mode screensaver thumbnails. |
+| **gui:livemode** | `grid_columns` | Integer | `40` | Columns in the thumbnail grid (rows x cols must be 20–2000). |
+| **gui:livemode** | `grid_rows` | Integer | `25` | Rows in the thumbnail grid (rows x cols must be 20–2000). |
+| **gui:livemode** | `grid_spacing_px` | Integer | `6` | Pixel spacing between thumbnail cells. Minimum enforced: 6. |
+| **gui:livemode** | `advance_interval_ms` | Integer | `3000` | Milliseconds between grid advance steps. |
+| **gui:livemode** | `animation_duration_ms` | Integer | `250` | Duration of snake-shift displacement animation (max 1000ms). |
+| **gui:livemode** | `fallback_timeout_s` | Integer | `60` | **Deprecated.** Formerly controlled idle timeout before fallback data loading. The pipeline now refills continuously. |
+| **gui:livemode** | `left_panel_width_pct` | Float | `0.25` | Left detail panel width as a fraction of screen width (0.1–0.5). |
+| **gui:livemode** | `histogram_min_height_pct` | Float | `0.10` | Histogram minimum height as a fraction of screen height (0.05–0.5). |
+| **gui:livemode** | `featured_hold_s` | Integer | `5` | **Deprecated.** Formerly controlled featured cluster hold time. Featured rotation is now driven by `advance_interval_ms`. |
+
+> **Per-event-type overrides:** any of the `default_*` fields above can be overridden for a specific event name using the pattern `event_handler:<event_name>:<field>` (e.g. `event_handler:cluster.classified:queue_size: 200`). `EventHandler` resolves each field as `per-event override → default → hard-coded fallback`.

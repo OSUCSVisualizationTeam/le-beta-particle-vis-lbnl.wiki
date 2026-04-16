@@ -2,7 +2,7 @@ _Owner: OSU Visualization Team | Last updated: 2026-03-07 | Status: Draft_
 
 # User Guide
 
-> **Alpha Software — Phase 2 (Winter Term 2026)**
+> **Alpha Software — Phase 3 (Spring Term 2026)**
 > This application is under active development. Some features described in this guide are placeholders or require backend components that may not yet be deployed at the time of writing. Sections marked with a callout block indicate functionality owned by the backend team.
 
 ## Introduction
@@ -78,6 +78,26 @@ conda activate mlccd_viz
 
 **Configuration file:** On first launch, the application automatically creates a configuration file at `~/mlccd_viz.yaml` (Unix) or `%APPDATA%\mlccd_viz.yaml` (Windows). You do not need to create this file manually. See the [Settings](#settings) section for details.
 
+### Setting Up the Data Pipeline
+
+The application includes a **File Ingest** service that watches a directory for new FITS files, processes them through the classification pipeline, and stores the results in the Event Persistence Service. This service starts automatically with the application but requires a valid watch directory.
+
+The key `pipeline:ingress:polling_location` controls which directory the File Ingest service monitors. The default points to a Google Drive path that may not exist on your system. To configure it:
+
+1. Launch the application and open **File > Settings** (Windows/Linux) or **Preferences** (macOS).
+2. In the filter bar at the top of the Settings dialog, type **polling**.
+3. The `pipeline:ingress:polling_location` key appears under the **pipeline > ingress** group. It shows a text field with a **Browse** button.
+4. Click **Browse** and select the directory where your FITS files will be delivered (e.g., a shared network folder, a local acquisition output path, or a Google Drive sync folder).
+5. Click **Apply** and confirm the save dialog.
+6. **Restart the application.** The File Ingest service reads the configured path only at startup — changes made while running are not picked up until the next launch.
+
+<!-- TODO: add screenshot: polling-location-settings.png -->
+
+> **Note:** If the configured path does not exist at startup, the application logs an error and the File Ingest service does not monitor for new files. Check your terminal for:
+> ```
+> Configured File Ingest path does not exist. Change in configuration and restart.
+> ```
+
 ---
 
 ## Starting the Frontend Application
@@ -103,7 +123,8 @@ The menu bar provides access to the core actions:
 | **File** | Settings | _(none)_ | Open the settings dialog (Windows/Linux) |
 | **File** | Preferences | `Ctrl+,` | Open the settings dialog (macOS) |
 | **File** | Exit | `Ctrl+Q` | Close the application |
-| **View** | Switch to Live Mode | _(none)_ | Toggle between Historical and Live monitoring |
+| **View** | Live Mode | `Ctrl+Shift+S` | Open the fullscreen Live Mode cluster visualization |
+| **Help** | About LE Beta Vis | _(none)_ | Show application version and metadata |
 
 On macOS, the Settings action appears as **Preferences** under the application menu, following macOS conventions.
 
@@ -282,7 +303,6 @@ The filter bar at the top of the Historical Analysis tab provides inline access 
 
 | Control | Description |
 |---------|-------------|
-| **Mode label** | Shows "Historical" (gray) or "LIVE MONITORING" (red) |
 | **Time** dropdown | Preset time ranges: Last 24 hours, Last 3 days, Last 7 days, Last 30 days, Custom |
 | **Min Energy** spinbox | Minimum total energy filter (keV). Set to 0 / "Any" to disable. |
 | **Min Pixels** spinbox | Minimum pixel count filter. Set to 0 / "Any" to disable. |
@@ -354,16 +374,13 @@ The right panel shows detailed information about the selected event:
 
 ### Live Mode
 
-Live Mode provides real-time monitoring of new events as they are classified by the backend pipeline.
+Live Mode is a fullscreen, non-interactive visualization of incoming classified beta-particle clusters as they arrive from the backend pipeline.
 
-1. Select **View > Switch to Live Mode** from the menu bar.
-2. The application switches to the Historical Analysis tab (if not already active).
-3. The mode label changes to **LIVE MONITORING** (red text).
-4. The event grid auto-refreshes at a configurable interval (default: 1000 ms, set via `gui:historical:live_update_rate_ms`).
+1. Select **View > Live Mode** from the menu bar (or press `Ctrl+Shift+S`).
+2. A fullscreen dialog opens with a featured cluster detail panel on the left and an animated snake-path thumbnail grid of recent detections on the right.
+3. Press any key or click anywhere to dismiss and return to the main window.
 
-To return to Historical mode, select **View > Switch to Historical Mode**.
-
-Live Mode requires a running Event Persistence Service. Without it, the grid remains empty.
+Live Mode requires a running Event Persistence Service. If no live clusters are available, it falls back to recent persisted events.
 
 ---
 
@@ -414,7 +431,7 @@ The file uses a flat `key: value` format:
 ```yaml
 gui:raw_analysis:default_colormap: plasma
 gui:raw_analysis:clustering_threshold: 5.0
-gui:historical:live_update_rate_ms: 2000
+gui:historical:classification_threshold: 0.75
 ```
 
 If you delete this file, the application recreates it from defaults on the next launch.
@@ -434,6 +451,7 @@ For a complete list of all configuration keys, their types, defaults, and descri
 | Click outside ROI | Dismiss the ROI |
 | Scroll wheel | Adjust magnifier zoom (Magnifier tool active) |
 | Arrow keys | Nudge magnifier position by 1 pixel |
+| `Ctrl+Shift+S` | Enter Live Mode |
 
 ---
 
@@ -489,7 +507,7 @@ Some features require components that may not be installed or running:
 - **Export for Training** is a placeholder — the backend integration is not yet complete.
 - **Single ROI only** — Only one ROI can be active at a time. Drawing a new ROI replaces the previous one.
 - **Clustering timeout** defaults to 300 seconds. Large ROIs on high-resolution images may require increasing this value via `gui:raw_analysis:clustering_timeout_seconds`.
-- **Live Mode auto-refresh** may increase CPU usage when the refresh rate is set very low. The default of 1000 ms is a reasonable balance.
+- **Live Mode auto-refresh** may increase CPU usage when the advance interval is set very low. The default of 3000 ms advances the featured cluster grid every 3 seconds; this is configurable via `gui:livemode:advance_interval_ms`.
 
 ---
 

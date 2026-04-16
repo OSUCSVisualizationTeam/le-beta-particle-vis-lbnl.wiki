@@ -39,10 +39,10 @@ Step-by-step flows for sprint demos and the final presentation; double as accept
     - Activate the **Box Select Tool**.
     - Click and drag to draw a rectangle around a region of interest.
     - Verify the **Size Label** (e.g., `150 x 12`) appears correctly below the selection.
-5.  **Mode Management (Placeholder Logic):**
-    - Switch to the **Historical Analysis** tab.
-    - Go to `View -> Switch to Live Mode`.
-    - Verify the UI updates its state with a "LIVE MONITORING" indicator (Note: This is currently a UI placeholder for the future Redis integration).
+5.  **Live Mode:**
+    - Go to `View -> Live Mode` (or press `Ctrl+Shift+S`).
+    - Verify the fullscreen Live Mode dialog opens showing a featured cluster and the animated detected-clusters grid.
+    - Press any key or click to dismiss.
 
 ### Acceptance checks
 - [ ] Magnifier provides single-pixel movement precision via keyboard.

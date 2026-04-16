@@ -19,9 +19,13 @@ classDiagram
         +PhysicsConversionManager physicsManager
         +ZMQBasedEventRepository eventRepository
         +PrefetchingThumbnailLoaderService thumbnailService
+        +EventHandlerInterface eventHandler
+        +ZMQEventHandlerSource eventSource
         +bool isLiveMode
+        +shutdown()
         -_createEventRepository() ZMQBasedEventRepository
         -_createThumbnailService() PrefetchingThumbnailLoaderService
+        -_createEventSource() ZMQEventHandlerSource
     }
     class MainWindow {
         -MainViewModel viewModel
@@ -35,12 +39,13 @@ classDiagram
         -_setupCentralWidget()
         -_setupViewModels()
         -_setupViews()
-        -_bindCallbacks()
         +setupMenuBar()
         -_setupFileMenu(menuBar)
         -_setupViewMenu(menuBar)
         -_setupHelpMenu(menuBar)
         -_onShowAbout()
+        -_onEnterScreensaver()
+        -_onOpenSettings()
     }
     class RawDataViewModel
     class HistoricalViewModel
@@ -70,6 +75,8 @@ sequenceDiagram
     MW->>MVM: MainViewModel()
     MVM->>MVM: _createEventRepository()
     MVM->>MVM: _createThumbnailService()
+    MVM->>MVM: _createEventSource()
+    MVM->>MVM: eventSource.start()
     MW->>MW: _setupWindowIdentity()
     MW->>MW: _setupWindowGeometry()
     MW->>MW: _setupCentralWidget()
@@ -78,7 +85,6 @@ sequenceDiagram
     MW->>HVM: HistoricalViewModel(cfg, physics, repo, thumbService)
     MW->>MW: _setupViews()
     MW->>MW: setupMenuBar()
-    MW->>MW: _bindCallbacks()
 ```
 
 ## Key Design Decisions
@@ -91,6 +97,12 @@ sequenceDiagram
   helper for readability.
 - **`setupMenuBar` stays public** -- it follows the conventional Qt pattern
   and is called from `__init__`.
+- **Event infrastructure owned by ViewModel** -- `EventHandler` (the
+  pub/sub dispatcher) and `ZMQEventHandlerSource` (the ZMQ SUB reader
+  that feeds it) are created and started in `MainViewModel.__init__`.
+  `MainWindow._onEnterScreensaver` passes `eventHandler` to
+  `LiveModeViewModel`. On exit, `shutdown()` stops the source and
+  handler workers in order.
 - **Help → About** -- `_setupHelpMenu` adds an About action. On macOS it
   uses `AboutRole` so the item appears in the application menu. The handler
   `_onShowAbout` lazy-imports `AboutViewModel` and `AboutDialog`.

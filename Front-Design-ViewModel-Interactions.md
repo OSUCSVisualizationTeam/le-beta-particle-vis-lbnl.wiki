@@ -1,8 +1,11 @@
 # ViewModel Interactions
 
 **Source files:** `viewmodels/MainViewModel.py`, `viewmodels/RawDataViewModel.py`,
-`viewmodels/MosaicViewModel.py`, `viewmodels/HistoricalViewModel.py`,
-`MainWindow.py`, `views/RawDataView.py`
+`viewmodels/MosaicViewModel.py`, `viewmodels/ClusterAnalysisViewModel.py`,
+`viewmodels/HistoricalViewModel.py`, `viewmodels/HistoricalFilterBarViewModel.py`,
+`viewmodels/HistoricalEventInspectorViewModel.py`, `viewmodels/SettingsViewModel.py`,
+`livemode/LiveModeViewModel.py`, `MainWindow.py`, `views/RawDataView.py`,
+`views/HistoricalView.py`, `livemode/LiveModeView.py`
 
 ## Overview
 
@@ -15,14 +18,23 @@ asynchronous rendering in the MVVM architecture.
 classDiagram
     class MainViewModel {
         +ConfigurationService configService
+        +EventHandlerInterface eventHandler
+        +ZMQEventHandlerSource eventSource
         +bool isLiveMode
+        +shutdown()
     }
     class RawDataViewModel {
         +MosaicViewModel mosaicViewModel
+        +ClusterAnalysisViewModel clusterAnalysisViewModel
         +OpenCVBasedConverter converter
         +ActiveTool activeTool
         +loadFile(path)
         +setActiveHDU(index)
+    }
+    class ClusterAnalysisViewModel {
+        +triggerClustering()
+        +cancelClustering()
+        +selectCluster(index)
     }
     class MosaicViewModel {
         +FastPixmapConverter converter
@@ -30,19 +42,46 @@ classDiagram
         +selectIndex(index)
     }
     class HistoricalViewModel {
-        +HistoricalMode mode
-        +toggleMode()
+        +List~Cluster~ events
+        +int selectedIndex
+        +loadEvents()
+        +selectEvent(index)
+    }
+    class HistoricalFilterBarViewModel {
+        +build_filter() ClusterQueryFilter
+        +apply()
+        +reset()
+    }
+    class HistoricalEventInspectorViewModel {
+        +setEvent(cluster)
+        +formatClusterData(cluster) ClusterDisplayData
+    }
+    class LiveModeViewModel {
+        +activate()
+        +deactivate()
+        +advance() int
     }
 
     MainViewModel --> RawDataViewModel : configService
-    MainViewModel --> HistoricalViewModel : configService
+    MainViewModel --> HistoricalViewModel : configService + repo + thumbs
     RawDataViewModel --> MosaicViewModel : owns
+    RawDataViewModel --> ClusterAnalysisViewModel : owns
+    HistoricalView --> HistoricalFilterBarViewModel : creates
+    HistoricalView --> HistoricalEventInspectorViewModel : creates
+    LiveModeView --> HistoricalEventInspectorViewModel : creates
+    MainWindow ..> LiveModeViewModel : creates on demand
 ```
 
 `MainViewModel` owns the `YAMLBackedConfigurationService` (the central source
-of truth — see [Configuration Manager](<Configuration-Manager>)).
+of truth — see [Configuration Manager](<Configuration-Manager>)) and the
+event infrastructure (`EventHandler` + `ZMQEventHandlerSource`).
 `MainWindow` creates child ViewModels and passes `configService` to each.
-`RawDataViewModel` internally creates and owns `MosaicViewModel`.
+`RawDataViewModel` internally creates and owns `MosaicViewModel` and
+`ClusterAnalysisViewModel`. `HistoricalView` creates its own
+`HistoricalFilterBarViewModel` and `HistoricalEventInspectorViewModel`.
+`LiveModeView` creates a separate `HistoricalEventInspectorViewModel`
+for the featured cluster panel. `LiveModeViewModel` is ephemeral — created
+fresh each time Live Mode is entered from the View menu.
 
 ## File Open Sequence
 
@@ -163,30 +202,12 @@ A `QGroupBox("Filtering Pipeline")` with a placeholder label
 `"(Not implemented yet)"`. Will host interactive `VizFilter` controls
 (Gaussian blur, scalar multiply, etc.) once the filter pipeline is wired.
 
-### Cluster Extraction (right sidebar)
-**File:** `views/RawDataView.py`
-A `QGroupBox("Cluster Extraction")` with a placeholder label
-`"(Not implemented yet)"`. Will trigger `ClusterExtractor` on the active ROI.
-
-### Inspector: Selection (right sidebar)
-**File:** `views/RawDataView.py`
-A `QGroupBox("Inspector: Selection")` showing `"No selection"`. Will display
-statistics (histogram, pixel count, energy distribution) for the currently
-selected ROI.
-
 ### VizFilter interface
 **File:** `common/VizFilter.py`
 Three abstract filter interfaces (`UniformVizFilter`, `PerPixelFilter`,
 `PerValueFilter`) with concrete implementations under `UniformFilter`
 (ScalarMultiply, Add, SubstituteInRange, SubstituteOutOfRange, Gaussian).
 These are ready for use but not yet wired into the UI pipeline.
-
-### HistoricalView
-**File:** `views/HistoricalView.py`
-Stub view with two labels. Will display event browsing, timeline, and
-statistics once the Event Persistence Service is available.
-`HistoricalViewModel` currently only manages `LIVE` / `HISTORICAL` mode
-toggling.
 
 ### MainViewModel.isLiveMode
 **File:** `viewmodels/MainViewModel.py`

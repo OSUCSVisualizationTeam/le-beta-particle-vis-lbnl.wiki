@@ -50,10 +50,10 @@ _Owner: OSU Visualization Team | Last updated: 2026-01-28 | Status: Draft_
 -   **Interactive Filter Controls:** UI sliders and toggles for the filter stack (e.g., Pedestal, Gaussian).
 
 **How to try it**
-1.  Toggle "Switch to Live Mode" in the View menu.
+1.  Open **View > Live Mode** (or press `Ctrl+Shift+S`) to view incoming classified clusters as they arrive.
 2.  Drop a new FITS file into the ingress folder.
-3.  Observe the dashboard automatically update with the new event data without manual refresh.
-4.  Select an interesting event cluster and use the "Export" feature to save its data.
+3.  Observe the Live Mode display update with newly classified clusters.
+4.  Return to the main window and select an interesting event cluster, then use the "Export" feature to save its data.
 
 **Known issues**
 -   **No Retraining GUI:** The interface for model retraining is API-only; no graphical controls exist yet.

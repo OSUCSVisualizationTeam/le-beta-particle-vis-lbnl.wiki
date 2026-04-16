@@ -49,9 +49,22 @@ colors = cmap.mapToQColor(normed_centers)
 Falls back to the default solid colour (`#3498db`) when the colormap is `None`
 or not found.
 
+## Theme Support
+
+The widget defaults to a light theme (`_AXIS_FG` for text/ticks). Callers
+can switch to a dark appearance via `setTheme(bg_color, fg_color)`:
+
+- Stores `self._current_fg` (replaces all `_AXIS_FG` usage in bar/axis rendering)
+- Updates `PlotWidget` background, axis pens, text pens, and tick pens
+- Refreshes bars immediately if a model is loaded
+
+Consumers that never call `setTheme()` are unaffected — the default
+light theme is preserved.
+
 ## Integration Points
 
-| Consumer | How it builds the model |
-|----------|------------------------|
-| `ROIInfoWidget` | `RawDataViewModel.selectedRoiRawData` + keV conversion + colormap |
-| `HistoricalEventInspector` | `Cluster.data` + `PhysicsConversionManager.adu_to_kev()` |
+| Consumer | How it builds the model | Theme |
+|----------|------------------------|-------|
+| `ROIInfoWidget` | `RawDataViewModel.selectedRoiRawData` + keV conversion + colormap | Default (light) |
+| `HistoricalEventInspector` | `Cluster.data` + `PhysicsConversionManager.adu_to_kev()` | Default (light) |
+| `LiveModeView` | `Cluster.data` + `adu_to_kev()` + colormap | Dark (`#111111` bg, `#dddddd` fg) |

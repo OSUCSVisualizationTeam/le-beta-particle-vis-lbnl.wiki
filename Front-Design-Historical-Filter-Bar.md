@@ -10,21 +10,20 @@ pixel count, and other criteria before loading results.
   holds filter field state (including date range), converts keV↔ADU,
   and fires callbacks when the user applies or resets filters
 - **HistoricalFilterBar** — `QWidget` toolbar with inline controls
-  for the most common filters (time, energy, pixels), mode/count
-  labels, plus an Advanced button
+  for the most common filters (time, energy, pixels), a count
+  label, plus an Advanced button
 - **HistoricalAdvancedFilterDialog** — `QDialog` with a
   `QFormLayout` exposing all `ClusterQueryFilter` fields and
   `QDateTimeEdit` controls for start/end dates
 - **HistoricalView** — Wires the filter bar VM's `filter_applied`
   callback to `HistoricalViewModel.setQueryFilter()` +
-  `loadEvents()`, and writes mode/count into the filter bar labels
+  `loadEvents()`, and writes the event count into the filter bar label
 
 ## Layout
 
 ```
 HistoricalView (QWidget, QVBoxLayout)
 ├── HistoricalFilterBar (#000000)
-│   ├── Mode label ("Historical" / "LIVE MONITORING")
 │   ├── Time combo (24h, 3d, 7d, 30d)
 │   ├── Min Energy spinbox (keV or ADU)
 │   ├── Min Pixels spinbox
