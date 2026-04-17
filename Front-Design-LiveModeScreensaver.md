@@ -129,9 +129,13 @@ worker thread. `fetch(count)` drains the buffer FIFO on the main thread.
 
 ### FallbackClusterProvider
 
-Wraps `EventRepository.query_clusters()` with client-side sorting by
-`cluster.date` descending (most recent first). Clusters with `None`
-dates sort to the end. Called only from daemon threads.
+Wraps `EventRepository.query_recent_clusters_sync()`, which returns
+clusters newest-first via server-side `ORDER BY date DESC` with
+`LIMIT/OFFSET` paging. The provider walks a cursor across successive
+`fetch(count)` calls so repeated pulls do not return the same rows,
+and wraps the cursor to `0` once the backend is exhausted. The sync
+variant is used because the provider is only called from daemon
+threads — bouncing through an async callback would serve no purpose.
 
 ### Async pixel-data loading
 
