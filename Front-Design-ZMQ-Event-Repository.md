@@ -82,6 +82,22 @@ The EPS response has gaps compared to the frontend `Cluster` model. The reposito
 | `cnn/nrg/bdtClassification` | Single `classification` string | Default to `0.0` |
 | `data` shape | No shape metadata | Square-root reshape, fallback to 1-row |
 
+## Synchronous vs asynchronous access
+
+All repository methods expose an asynchronous callback/on-error shape
+that posts the work to a daemon thread. `query_recent_clusters` also
+exposes a synchronous sibling, `query_recent_clusters_sync`, for
+callers already running on a dedicated worker thread — notably the
+Live Mode `FallbackClusterProvider`, which pulls newest-first rows on
+its own fetcher thread and has no reason to bounce through a
+callback. Prefer the async variant from any UI or ViewModel code.
+
+`NoOpEventRepository` provides safe-fallback semantics: when EPS is
+unavailable, async methods invoke `callback([])` (no `on_error`) so
+the UI renders an empty state rather than surfacing an error toast.
+`update_classification` is the exception — it calls `on_error`
+because there is no sensible "no-op success" for a write.
+
 ## Error Handling
 
 - ZMQ errors: logged as warning, returns `[]`/`None`/`False`
