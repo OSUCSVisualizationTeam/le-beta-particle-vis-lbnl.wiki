@@ -1,7 +1,11 @@
 # ROI Tool (Box Select)
 
 **Issue:** [#33](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/33), [#74](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/74)
-**Source files:** `widgets/CaptureGraphicsView.py`, `widgets/BoxSelectionGraphicsItem.py`, `viewmodels/RawDataViewModel.py`, `views/RawDataView.py`, `common/RoiRect.py`
+**Source files:** `widgets/CaptureGraphicsView.py`, `widgets/_HUDBoxSelectionItem.py`, `viewmodels/RawDataViewModel.py`, `views/RawDataView.py`, `common/RoiRect.py`
+
+The persistent ROI rectangle and its "W × H" size label now render in the
+HUD layer (`_HUDBoxSelectionItem`) to stay at constant screen size across
+zoom levels. See [HDU Visualization HUD](Front-Design-HDU-Visualization-HUD.md).
 
 ## Overview
 

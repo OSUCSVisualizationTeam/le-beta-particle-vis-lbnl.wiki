@@ -12,6 +12,9 @@ This document serves as the authoritative registry for all configuration keys us
 | **global:physics** | `ped_width` | Integer | `1400` | Pedestal width (background noise level in ADU) used as the base for sigma-threshold clustering. |
 | **gui:export** | `default_path` | Directory Path | `~/Data` | Default file system path presented in the "Save As" dialog. |
 | **gui:export** | `image_format` | String | `png` | Preferred file format for exporting plots and images. |
+| **gui:export** | `max_time_window_days` | Integer | `30` | Maximum resolved time-range window (in days) allowed for a Historical export when the time preset is not `all`. Guards against multi-GB export runs. |
+| **gui:export** | `cluster_png_colormap` | String | `viridis` | Matplotlib colormap used when rendering per-cluster PNGs alongside the HDF5 export. Parsed into `le_beta_vis.common.Colormap` at runtime — invalid values log a WARNING and fall back to `viridis`. |
+| **gui:export** | `png_render_workers` | Integer | `4` | Number of parallel worker threads for rendering cluster card PNGs during export. Clamped to [2, 16]. Increase on machines with many CPU cores to speed up large exports. |
 | **gui:historical** | `classification_threshold` | Float | `0.75` | Min confidence for positive classification in the Historical Analysis grid and inspector. |
 | **gui:historical** | `default_time_preset` | Enum (`all`, `24h`, `3d`, `7d`, `30d`) | `all` | Default time-range preset selected when opening the Historical Analysis view. `all` disables the date filter; windowed presets resolve to a `[now-window, now]` range each time they are applied. |
 | **gui:historical** | `grid_default_columns` | Integer | `2` | Default number of visible columns in the event grid. |
@@ -53,6 +56,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `zoom_step_factor` | Float | `1.2` | Factor to multiply/divide scale by when zooming in or out. |
 | **gui:window** | `default_height` | Integer | `700` | Default initial height of the application window. |
 | **gui:window** | `default_width` | Integer | `1024` | Default initial width of the application window. |
+| **gui:window** | `status_bar_clear_timeout_s` | Integer | `5` | Seconds after which a stale status-bar message is automatically cleared. `0` disables auto-clear. Active progress indicators are unaffected. |
 | **pipeline:ingress** | `polling_location` | Directory Path | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data. |
 | **eps** | `cluster_ipc` | String | `ipc:///tmp/EPCCluster.ipc` | ZMQ IPC address for the EPS cluster socket. |
 | **eps** | `fits_ipc` | String | `ipc:///tmp/EPCFits.ipc` | ZMQ IPC address for the EPS FITS socket. |

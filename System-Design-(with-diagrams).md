@@ -1,4 +1,4 @@
-_Owner: OSU Visualization Team | Last updated: 2026-03-07 | Status: Active_
+_Owner: OSU Visualization Team | Last updated: 2026-04-25 | Status: Active_
 
 # System Design (with diagrams)
 
@@ -14,7 +14,7 @@ The system is a modular, service-oriented desktop application separating automat
 -   **Unattended Ingress & Processing Pipeline:** Background daemon that detects new FITS files (watchdog observer), segments (clustering), and classifies them via ML models (CNN, NRG, BDT).
 -   **Event Persistence Service (EPS):** ZMQ IPC server on `/tmp/EPCCluster.ipc` and `/tmp/EPCFits.ipc` providing REQ/REP access to the MySQL database. Only EPS connects to MySQL directly.
 -   **Configuration Management:** `YAMLBackedConfigurationService` reads user overrides from `~/mlccd_viz.yaml` with bundled defaults from `config/defaults.yaml`. A `RedisBackedConfigurationService` exists but is deprecated.
--   **Results Export & Reporting:** _Planned._ `exportSelectedCluster` and `classifySelectedCluster` in `RawDataViewModel` are placeholder stubs. Shared service for generating CSV/Plots is not yet implemented.
+-   **Results Export & Reporting:** (`le_beta_vis.export` package) Headless, threaded pipeline that exports filtered historical clusters to a self-describing HDF5 file plus an optional ZIP archive of per-cluster PNG "Cluster Cards." Orchestrated by `HistoricalExportService`; storage written by `H5ExportStorageService`; cards rendered by `DirectPNGClusterExportService` (Pillow, no matplotlib). See [Export Design](<Export-Design>).
 
 ### Data Flow
 
@@ -47,6 +47,7 @@ graph LR
         SettingsDlg["Settings Dialog"]
         ConfigSvc["YAMLBackedConfigurationService"]
         PhysMgr["PhysicsConversionManager"]
+        ExportSvc["Results Export &<br/>Reporting<br/>(le_beta_vis.export)"]
     end
 
     subgraph Backend Services
@@ -57,14 +58,18 @@ graph LR
     MySQL[(MySQL)]
     YAML[("~/mlccd_viz.yaml<br/>+ config/defaults.yaml")]
     FITS["FITS Watch<br/>Directory"]
+    LocalFS[("Local File System<br/>HDF5 / ZIP")]
 
     RawTab -- "ZMQ REQ<br/>store_cluster" --> EPS
     HistTab -- "ZMQ REQ<br/>query_clusters" --> EPS
+    HistTab -- "export request" --> ExportSvc
     Pipeline -- "ZMQ REQ<br/>store results" --> EPS
     EPS -- SQL --> MySQL
     ConfigSvc -- "file read" --> YAML
     Pipeline -- "watchdog" --> FITS
     RawTab -- "file read" --> FITS
+    ExportSvc -. "FITS pixel read" .-> FITS
+    ExportSvc -- "writes" --> LocalFS
 ```
 
 ### Frontend MVVM Components
@@ -84,7 +89,10 @@ graph TD
 
     HistVM --> InspectorVM["InspectorViewModel"]
     HistVM --> FilterBarVM["FilterBarViewModel"]
+    HistVM --> ExportVM["HistoricalExportViewModel"]
     HistVM --> EventRepoAbs
+
+    ExportVM -. "orchestrates" .-> ExportPkg["le_beta_vis.export<br/>services"]
 
     subgraph Services
         ConfigAbs["ConfigurationService"]
@@ -110,6 +118,12 @@ The frontend follows an **MVVM** (Model-View-ViewModel) architecture. ViewModels
 See [Frontend Design](<Frontend-Design>) for the full component table.
 
 **See also:** [Configuration Keys](<Configuration-Keys>) for the full configuration key registry.
+
+## Results Export & Reporting
+
+The `le_beta_vis.export` package is a headless service layer with no Qt dependencies. It is coordinated by `HistoricalExportViewModel` (frontend) but all disk I/O and rendering run on a daemon thread. The pipeline has four stages: cluster query → FITS pixel hydration → HDF5 write → optional Cluster Card ZIP.
+
+See [Export Design](<Export-Design>) for the full component breakdown, threading model, and cancellation flow.
 
 ## Key assumptions
 -   **Data Models:** `CCDCaptureModel` is the standard for raw FITS ingestion. `CCDData` is only for processed training datasets (`.h5`/`.pkl`). `Cluster` extends `ClusteredEventInfo` with ML classification scores (CNN, NRG, BDT).

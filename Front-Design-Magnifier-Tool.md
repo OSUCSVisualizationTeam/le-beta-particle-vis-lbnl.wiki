@@ -1,14 +1,15 @@
 # Magnifier Tool
 
 **Issue:** [#42](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/42)
-**Source files:** `widgets/MagnifierGraphicsItem.py`, `widgets/CaptureGraphicsView.py`, `viewmodels/RawDataViewModel.py`
+**Source files:** `widgets/MagnifierGraphicsItem.py`, `widgets/_HUDMagnifierBorderItem.py`, `widgets/CaptureGraphicsView.py`, `viewmodels/RawDataViewModel.py`
 
 ## Overview
 
-The Magnifier renders an enlarged view of a small pixel region as a floating
-overlay inside the graphics scene, with an adjacent label panel showing Min,
-Max, and Central keV values. It is toggled via the left toolbar or keyboard
-shortcut.
+The Magnifier renders an enlarged view of a small pixel region. The
+magnified pixmap region renders in the main scene via `MagnifierGraphicsItem`
+and zooms with the view, while the border, value panel (Min/Max/Val/Zoom),
+and hint lines render in the HUD layer via `_HUDMagnifierBorderItem` so
+they stay at constant screen size. See [HDU Visualization HUD](Front-Design-HDU-Visualization-HUD.md).
 
 ## Position Tracking
 
