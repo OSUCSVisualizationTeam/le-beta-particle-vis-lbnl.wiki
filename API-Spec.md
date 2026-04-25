@@ -66,6 +66,11 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "filename": string,
         "date": datetime}
 
+       Classification of cluster:
+       {"Action": "UpdateClassification",
+        "cluster_id": int, 
+        "classification": string}
+
 - **Response**
     Storage of Cluster:
     {"result": "success", "cluster_id": int}
@@ -74,6 +79,10 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
     Retrieval of Cluster:
     {"result": "success", "clusters": [Cluster objects]}
     {"result": "failure", "clusters": None, "error": str}
+
+    Classification of Cluster:
+    {"result": "success"}
+    {"result": "failure", "error": str}
 
 ### fits_socket - `ipc:///tmp/EPCFits.ipc`
 - **Purpose:** Takes an input .fits JSON from the file_processing or frontend and stores it in the database.
