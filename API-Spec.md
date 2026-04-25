@@ -81,7 +81,7 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
     {"result": "failure", "clusters": None, "error": str}
 
     Classification of Cluster:
-    {"result": "success"}
+    {"result": "success", "updated": int}
     {"result": "failure", "error": str}
 
 ### fits_socket - `ipc:///tmp/EPCFits.ipc`
