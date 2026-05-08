@@ -18,19 +18,40 @@ Centralized REST API for managing system parameters.
 ## Model & Training Data Management
 Internal API for the "Human-in-the-loop" workflow.
 
-### `POST /classifyall`
--   **Purpose:** Send a manually selected cluster array to a specific model for immediate classification.
--   **Request:** `{"id": "CNN", "data": [[...], [...]]}`
--   **Response:** `{"CNN": "0.5", "NRG": 0.85, "BDT": 0.75}`
+### classification_socket - `ipc:///tmp/EPCClassification.ipc`
+- **Purpose:** Takes an input cluster JSON from the file_processing or frontend and stores it in the database.
+- **Requests:** 
+       Storage of Cluster:
+       {"Model": str,
+        "Clusters": list[
+          {
+           "data": np.ndarray,
+           "hdu_id": int,
+           "bounding_box": BoundingBox,
+           "sigmaX": float,
+           "sigmaY": float,
+           "total_energy": float,
+           "total_pixels": int,
+           "fits_id": int,
+           "classification": string
+          }]
 
-### `POST /classify`
--   **Purpose:** Send a manually selected cluster array to a specific model for immediate classification.
--   **Request:** `{"model": "CNN", "data": [[...], [...]]}`
--   **Response:** `{"classification": "tritium", "confidence": 0.85}`
-
-### `POST /curate`
--   **Purpose:** Export a verified event to the training dataset.
--   **Request:** `{"cluster_id": 12345, "label": "muon", "notes": "Edge case"}`
+- **Response**
+    Classification of Clusters:
+    {"result": "success", 
+               "classifications":
+               list[{
+                  "results": list[{
+                                 "cluster_id": int,
+                                 "model": str,
+                                 "score": {
+                                    "particle_type": str(ENUM),
+                                    "confidence": float,
+                                 }       
+                       }],
+                  "total": int,
+                  "failed": int}
+    {"result": "failure", "cluster_id": None, "error": str}
 
 ## Event Persistence Service
 Internal ZMQ endpoints for cluster and fits file storage and retrieval.
