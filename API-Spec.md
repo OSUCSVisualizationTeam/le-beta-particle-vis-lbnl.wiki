@@ -25,14 +25,13 @@ Internal API for the "Human-in-the-loop" workflow.
        {"Model": str,
         "Clusters": list[{
            "data": np.ndarray,
+           "cluster_id": int,
            "hdu_id": int,
            "bounding_box": BoundingBox,
            "sigmaX": float,
            "sigmaY": float,
            "total_energy": float,
            "total_pixels": int,
-           "fits_id": int,
-           "classification": string
           }]
 
 - **Response:**
