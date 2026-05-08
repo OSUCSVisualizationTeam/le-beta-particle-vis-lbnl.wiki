@@ -19,12 +19,11 @@ Centralized REST API for managing system parameters.
 Internal API for the "Human-in-the-loop" workflow.
 
 ### classification_socket - `ipc:///tmp/EPCClassification.ipc`
-- **Purpose:** Takes an input cluster JSON from the file_processing or frontend and stores it in the database.
-- **Requests:** 
+- **Purpose:** Takes an input cluster classification JSON from the file_processing or frontend and returns confidence scores.
+- **Request:** 
        Storage of Cluster:
        {"Model": str,
-        "Clusters": list[
-          {
+        "Clusters": list[{
            "data": np.ndarray,
            "hdu_id": int,
            "bounding_box": BoundingBox,
@@ -36,22 +35,22 @@ Internal API for the "Human-in-the-loop" workflow.
            "classification": string
           }]
 
-- **Response**
+- **Response:**
     Classification of Clusters:
     {"result": "success", 
                "classifications":
                list[{
                   "results": list[{
-                                 "cluster_id": int,
-                                 "model": str,
-                                 "score": {
-                                    "particle_type": str(ENUM),
-                                    "confidence": float,
-                                 }       
+                            "cluster_id": int,
+                            "model": str,
+                            "score": {
+                               "particle_type": str(ENUM),
+                               "confidence": float,
+                               }       
                        }],
                   "total": int,
                   "failed": int}
-    {"result": "failure", "cluster_id": None, "error": str}
+    {"result": "failure", "error": str}
 
 ## Event Persistence Service
 Internal ZMQ endpoints for cluster and fits file storage and retrieval.
