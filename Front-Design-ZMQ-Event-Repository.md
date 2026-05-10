@@ -59,6 +59,27 @@ sequenceDiagram
     Repo-->>VM: 42
 ```
 
+### FITS Registration (`store_fits_sync`)
+
+When a FITS file is not yet in the EPS database (e.g. files from external labs),
+`RawDataView._onExportRequested` calls `store_fits_sync` to register it before
+submitting cluster records.
+
+```mermaid
+sequenceDiagram
+    participant RV as RawDataView (bg thread)
+    participant Repo as ZMQBasedEventRepository
+    participant EPS as EventPersistenceService
+
+    RV->>Repo: query_fits_sync(FitsQueryFilter(filename=...))
+    EPS-->>Repo: [] (not found)
+    RV->>Repo: store_fits_sync(FitsStoreRequest(filename, date, min, max, exposure_time))
+    Repo->>Repo: request.to_eps_dict()
+    Repo->>EPS: REQ fits socket → {"Action": "Storage", ...}
+    EPS-->>Repo: {"result": "success", "fits_id": 7}
+    Repo-->>RV: 7
+```
+
 ### EPS Unavailable (Fallback)
 
 ```mermaid
@@ -85,12 +106,19 @@ The EPS response has gaps compared to the frontend `Cluster` model. The reposito
 ## Synchronous vs asynchronous access
 
 All repository methods expose an asynchronous callback/on-error shape
-that posts the work to a daemon thread. `query_recent_clusters` also
-exposes a synchronous sibling, `query_recent_clusters_sync`, for
-callers already running on a dedicated worker thread — notably the
-Live Mode `FallbackClusterProvider`, which pulls newest-first rows on
-its own fetcher thread and has no reason to bounce through a
-callback. Prefer the async variant from any UI or ViewModel code.
+that posts the work to a daemon thread. Several operations also expose
+synchronous siblings for callers already running on a dedicated worker thread:
+
+| Sync method | Caller | Socket |
+|---|---|---|
+| `query_recent_clusters_sync` | Live Mode `FallbackClusterProvider` | Cluster |
+| `query_fits_sync(FitsQueryFilter)` | `RawDataView` export handler (bg thread) | FITS |
+| `store_fits_sync(FitsStoreRequest)` | `RawDataView` export handler (bg thread) | FITS |
+
+`query_fits_sync` and `store_fits_sync` are declared on the abstract
+`EventRepository` interface (raising `NotImplementedError`) and implemented in
+`ZMQBasedEventRepository`. Prefer the async variants from any UI or ViewModel
+code that runs on the main thread.
 
 `NoOpEventRepository` provides safe-fallback semantics: when EPS is
 unavailable, async methods invoke `callback([])` (no `on_error`) so

@@ -4,7 +4,9 @@
 **Source files:**
 `widgets/HDUVisualizationWidget.py`, `widgets/HDUVisualizationHUDWidget.py`,
 `widgets/_HUDBoxSelectionItem.py`, `widgets/_HUDMagnifierBorderItem.py`,
-`widgets/CaptureGraphicsView.py`, `views/RawDataView.py`
+`widgets/_HUDAnnotationOverlaysItem.py`,
+`widgets/CaptureGraphicsView.py`, `views/RawDataView.py`,
+`common/AnnotationOverlay.py`
 
 ## Overview
 
@@ -24,7 +26,9 @@ Items that render in the HUD layer:
 - `_HUDBoxSelectionItem` — ROI rectangle and the "W × H" size label.
 - `_HUDMagnifierBorderItem` — magnifier border, value panel (Min/Max/Val/
   Zoom), and hint lines.
-- (Future) cluster bounding boxes.
+- `_HUDAnnotationOverlaysItem` — zero or more annotation overlay rectangles
+  (yellow border, no fill) driven by a list of `AnnotationOverlay` objects
+  in source-scene coordinates.
 
 The magnified pixmap region of the magnifier still renders in the main
 scene via `MagnifierGraphicsItem` — only its chrome is lifted to the HUD.
@@ -88,6 +92,25 @@ sequenceDiagram
 `bindMagnifier` is called once at view construction so the HUD can read
 `pos`, `displaySize`, `unitLabel`, `hintLines`, and `magnificationFactor`
 directly from the scene-side magnifier during reprojection.
+
+## Annotation Overlay wiring
+
+```mermaid
+sequenceDiagram
+    participant Caller
+    participant HUD as HDUVisualizationHUDWidget
+    participant Item as _HUDAnnotationOverlaysItem
+
+    Caller->>HUD: setAnnotationOverlays([AnnotationOverlay(bb)])
+    HUD->>HUD: _reprojectAnnotationOverlays()
+    HUD->>HUD: mapSceneRectToWidget(QRectF from bb)
+    HUD->>Item: setWidgetRects([widgetRect, ...])
+    Item-->>Caller: Repaint — yellow border at constant pen width
+```
+
+On every viewport change `_onViewportChanged` calls `_reprojectAnnotationOverlays`
+so overlays track correctly across zoom and pan without any intervention from the
+caller.
 
 ## Zoom-invariance rules
 

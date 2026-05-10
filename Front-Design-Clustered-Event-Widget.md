@@ -9,8 +9,10 @@
 The `ClusteredEventWidget` displays extraction results as a scrollable list in
 the right sidebar. Each entry shows a thumbnail, cluster geometry, relative
 center pixel, energy (keV or ADU), Gaussian spread (sigma), and pixel count.
-Classify and Export buttons are placeholders for future integration with
-issues #54 and #56.
+
+- **Classify** — triggers the EPS classification flow (issue #54).
+- **Export for Training** — opens the labeling dialog for submitting ground-truth
+  records to EPS (see [Export for Training](Front-Design-Export-For-Training)).
 
 The widget is standalone and reusable — it accepts data via `setResults()` and
 emits Qt signals. It has no dependency on `RawDataView` internals, so the
@@ -90,8 +92,8 @@ QGroupBox("Clustered Events")
 |           +-- "Energy: {energy:.4f} keV"       (or ADU, config-gated)
 |           +-- "σ<sub>x</sub> = {sigmaX:.2f}, σ<sub>y</sub> = {sy:.2f}" (rich text)
 |           +-- "Pixels: {pixelCount}"
-+-- _btnClassify: "Classify" (disabled until selection)
-+-- _btnExport: "Export for Training" (disabled until selection)
++-- _btnClassify: "Classify"           (disabled at construction; enabled on selection)
++-- _btnExport: "Export for Training" (disabled at construction; enabled on selection)
 ```
 
 ## Thumbnail Generation
@@ -128,8 +130,8 @@ sigma values using `compute_cluster_sigmas()` from
 | `selectedCluster -> Optional[ClusteredEventInfo]` | The selected item or None |
 | `selectCluster(index)` | Set selection, notify on change |
 | `clearClusteringResults()` | Clear results and reset selection |
-| `classifySelectedCluster()` | Placeholder for #54 (logs only) |
-| `exportSelectedCluster()` | Placeholder for #56 (logs only) |
+| `classifySelectedCluster()` | Triggers EPS classification (issue #54) |
+| `exportSelectedCluster()` | Calls the injected export handler with the selected clusters |
 | `add_selected_cluster_changed_callback(cb)` | Observer for selection changes |
 | `clusterThumbnailColormap -> Optional[Colormap]` | Active colormap if thumbnail coloring is enabled, else None |
 | `displayEnergyInKev -> bool` | Whether to display energy in keV |
@@ -137,6 +139,16 @@ sigma values using `compute_cluster_sigmas()` from
 
 `clearRois()` now also calls `clearClusteringResults()`.
 `triggerClustering()` now clears previous results before starting.
+
+## Button State Management
+
+Both action buttons are disabled at widget construction and remain so until
+`setSelectedIndices` or `_onSelectionChanged` observes a non-empty selection
+(`count > 0`). `setResults()` always resets them to disabled.
+
+A `QPushButton:disabled` stylesheet from `ClusteredEventWidgetColors` is applied
+at construction so the dimmed text color is visible against the sidebar
+background regardless of the OS platform theme.
 
 ## Dark-Mode-Safe Styling
 

@@ -8,6 +8,7 @@ Project-specific terms and abbreviations.
 | Term | Meaning |
 |------|---------|
 | **ADU (Analog-Digital Unit)** | The raw arbitrary value each pixel has in an HDU |
+| **Annotation Overlay** | A zero-fill, colored-border rectangle drawn on the HUD layer to annotate a region of scientific interest on the FITS image. Represented by the `AnnotationOverlay` domain class (`common/AnnotationOverlay.py`) whose primary property is a `BoundingBox` in source-scene (FITS pixel) coordinates. Additional display fields (label, per-overlay color, confidence) may be added to `AnnotationOverlay` without changing the HUD API. First consumer: cluster selection highlighting (issue #152). |
 | **Asynchronous Execution** | Running long tasks (image processing) in background threads to keep the UI responsive. |
 | **CCD (Charge-Coupled Device)** | High-precision imaging sensor converting particle energy into pixel charge. |
 | **Classification** | Assigning a label (e.g., "tritium", "muon") to an event using ML models. |

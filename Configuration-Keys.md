@@ -22,6 +22,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:historical** | `grid_item_width` | Integer | `140` | Width (in pixels) of each event thumbnail cell in the Historical Analysis grid. |
 | **gui:historical** | `grid_max_columns` | Integer | `3` | Maximum number of visible columns in the event grid. |
 | **gui:historical** | `grid_section_header_height` | Integer | `28` | Height (in pixels) of section header labels in the event grid. Headers display the observation date and source FITS filename. |
+| **gui:historical** | `roi_padding_factor` | Float | `2.0` | Multiplier applied to a cluster's bounding box when the Historical Inspector "Open in Raw Data" action drops an ROI rectangle in the Raw Data Analysis tab. A factor of `2.0` produces a box twice the cluster geometry, centered on the cluster. |
 | **gui:historical** | `thumbnail_colormap` | Enum (Str) | `viridis` | Colormap used for event grid thumbnail rendering. Supported: `viridis`, `plasma`, `inferno`, `magma`, `jet`, `bone`, `hot`, `cool`, `grayscale`. |
 | **gui:historical** | `eviction_distance` | Integer | `30` | Number of rows beyond the visible viewport before cached thumbnails are evicted. |
 | **gui:historical** | `scroll_prefetch_buffer` | Integer | `30` | Number of items to pre-fetch beyond the visible viewport on each side during scroll. Matches eviction_distance so pre-fetched items are never immediately evicted. |
