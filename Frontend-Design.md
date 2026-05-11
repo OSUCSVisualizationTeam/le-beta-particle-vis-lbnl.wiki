@@ -25,6 +25,7 @@ callbacks and marshal updates to the Qt main thread with
 | [Interactive Histogram Widget](<Front-Design-Interactive-Histogram-Widget>) | Reusable pyqtgraph-based histogram |
 | [ZMQ Event Repository](<Front-Design-ZMQ-Event-Repository>) | ZMQ client to communicate with Event Persistence Service |
 | [Settings Dialog](<Front-Design-Settings-Dialog>) | Configuration editor with pending-edit lifecycle and text filtering |
+| [Interactive Filter Stack](<Front-Design-Interactive-Filter-Stack>) | Runtime-editable filter chain panel in the Raw Data View's Vis tab |
 | [Live Mode Screensaver](<Front-Design-LiveModeScreensaver>) | Fullscreen animated cluster display |
 | [About Dialog](<Front-Design-About-Dialog>) | Application metadata dialog |
 | [EventHandler](<Front-Design-EventHandler>) | ZMQ push messaging infrastructure |

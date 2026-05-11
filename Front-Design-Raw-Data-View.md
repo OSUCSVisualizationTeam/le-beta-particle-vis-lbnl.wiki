@@ -273,7 +273,7 @@ magnifier is active.
 
 | Index | Title | Content |
 |---|---|---|
-| 0 | **Vis** | Scaling + colormap selectors, filtering pipeline placeholder |
+| 0 | **Vis** | Scaling + colormap selectors, [Interactive Filter Stack](Front-Design-Interactive-Filter-Stack) panel |
 | 1 | **Clustering** | `ClusterAnalysisView` — see [Cluster Extraction](Front-Design-Cluster-Extraction) |
 | 2 | **ROI Info** | `_ROIInfoWidget` — see [ROI Energy Histogram](Front-Design-ROI-Energy-Histogram) |
 

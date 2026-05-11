@@ -50,6 +50,29 @@ wiki page is the deeper project-maintainer reference.
 Copy of the license travels with every wheel and PyInstaller bundle so
 redistribution obligations are met automatically.
 
+### Material Symbols (Google)
+
+- **What:** `delete.svg`, `grabber.svg`, `toggle_on.svg`, `toggle_off.svg`
+- **Used by:** The Interactive Filter Stack UI in the Raw Data View's Vis tab
+  — grabber icon on filter cards (drag handle), trash icon on the delete
+  button, and the pair of icons used by the custom `_IconToggle` widget that
+  renders each card's enabled state.
+- **License:** Apache License, Version 2.0.
+- **License text location in source:**
+  `src/le_beta_vis/resources/icons/LICENSE_MATERIAL_SYMBOLS`
+- **License text location in packaged bundles:**
+  `resources/icons/LICENSE_MATERIAL_SYMBOLS` (shipped via the wholesale
+  `(str(RESOURCES), "resources")` tuple in `packaging/lbnlvis.spec`, so no
+  per-asset entry is required).
+- **Upstream:** [https://fonts.google.com/icons](https://fonts.google.com/icons)
+- **Modifications:** Renamed only (project-local naming convention). The
+  upstream fill colour `#e3e3e3` is substituted at render time by
+  `frontend.icons.load_icon(name, color=...)`; the source SVG bytes ship
+  unchanged. See [Front-Design-Interactive-Filter-Stack](Front-Design-Interactive-Filter-Stack) for the runtime recolouring pattern.
+
+Copy of the license travels with every wheel and PyInstaller bundle for the
+same reason as the DejaVu fonts entry above.
+
 ## Credits / attributions
 
 ### Project origin

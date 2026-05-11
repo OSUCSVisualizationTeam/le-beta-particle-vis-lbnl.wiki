@@ -1,4 +1,4 @@
-_Owner: OSU Visualization Team | Last updated: 2026-01-09 | Status: Draft_
+_Owner: OSU Visualization Team | Last updated: 2026-05-10 | Status: Draft_
 
 # Glossary
 
@@ -24,6 +24,13 @@ Project-specific terms and abbreviations.
 | **Ingress** | The process of receiving raw FITS files into the automated analysis workflow. |
 | **LUT (Lookup Table)** | A precomputed 256×3 uint8 array mapping a normalized scalar in `[0, 1]` to an RGB colour, used to colourise cluster heatmaps and histogram bars without invoking a full plotting library. |
 | **Model Drift** | Degradation of ML performance over time as live data diverges from training data. |
+| **Filter Card** | One row in the [Filter Pipeline Panel](Front-Design-Interactive-Filter-Stack) representing a single filter entry: caption strip (grabber + filter name + enabled toggle + delete) over a body of read-only parameter pills. |
+| **Filter Parameter Popover** | Modeless frameless `QFrame` parented to the main window, opened from a parameter-pill click. Hosts the slider+spinbox / spinbox / combobox editor for one parameter and drives live preview via `FilterStackViewModel.set_filter_parameter`. Deliberately not `Qt.Popup` — see [ADR-0007](Architecture-Decision-Records-(ADRs)#ADR-0007). |
+| **Filter Pipeline Panel** | The Qt panel hosted in the Vis tab of the Raw Data View's right sidebar — the visible surface of the [Interactive Filter Stack](Front-Design-Interactive-Filter-Stack). Class `FilterPipelinePanelView`. |
+| **Filter Registry** | Catalog of available `FilterSpec` instances the Add Filter menu enumerates. First cut: hardcoded `BUILTIN_FILTERS` constant in `common/FilterRegistry.py`. Future: discoverable from a shared library. |
+| **Filter Stack** | The ordered list of `FilterStackEntry` instances owned by `FilterStackViewModel`. The render pipeline reads its enabled subset (`active_filters`) at render time. |
+| **FilterSpec / ParameterSpec** | Declarative metadata for a filter type and its parameters (`common/FilterSpec.py`). Each filter class exposes its `FilterSpec` as the class attribute `SPEC`. The IFS UI reads `SPEC` to render labels, pick editor widgets, and clamp values — no UI hardcodes per-filter knowledge. |
+| **Interactive Filter Stack (IFS)** | The runtime-editable, composable chain of `VizFilter` transformations applied between Scale and Colormap in the Raw Data View render pipeline. See [feature page](Front-Design-Interactive-Filter-Stack). |
 | **Mosaic View** | UI pattern displaying multiple HDUs (quadrants) simultaneously. |
 | **MVVM** | Model-View-ViewModel; design pattern separating UI from logic and data. |
 | **Pedestal Subtraction** | Removing baseline noise (bias frame) from raw data. |
