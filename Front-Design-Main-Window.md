@@ -46,6 +46,8 @@ classDiagram
         -_onShowAbout()
         -_onEnterScreensaver()
         -_onOpenSettings()
+        -_onExportFilterPreset()
+        -_onImportFilterPreset()
     }
     class RawDataViewModel
     class HistoricalViewModel
@@ -106,3 +108,4 @@ sequenceDiagram
 - **Help → About** -- `_setupHelpMenu` adds an About action. On macOS it
   uses `AboutRole` so the item appears in the application menu. The handler
   `_onShowAbout` lazy-imports `AboutViewModel` and `AboutDialog`.
+- **File → Import / Export Filter Preset…** -- Two actions in `_setupFileMenu` (shortcuts `Ctrl+Shift+I` / `Ctrl+Shift+E`) let users save and reload the current filter stack as a `.rcfilt` file. Both handlers lazy-import from `FilterPresetService`; the export handler also shows `_SaveFilterPresetDialog` for annotation entry. See [Interactive Filter Stack — Preset Persistence](Front-Design-Interactive-Filter-Stack#preset-persistence) for the full format and sequence diagrams.
