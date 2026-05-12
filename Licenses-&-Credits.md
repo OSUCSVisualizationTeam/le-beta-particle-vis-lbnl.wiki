@@ -83,8 +83,8 @@ same reason as the DejaVu fonts entry above.
 
 ### Development
 - **OSU Visualization Team (Capstone 2025–2026)** — Juan V. Guerrero, Troy
-  (backend), with azrugger as instructor advisor. Nicholas contributed during
-  Winter term.
+  (backend), with William Pfeil as instructor advisor. Nicholas contributed 
+  during Fall and Winter terms.
 
 ### Third-party inspirations
 - DejaVu fonts are bundled because matplotlib ships them in the same spot —
