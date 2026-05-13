@@ -26,11 +26,13 @@ classDiagram
         -str _message
         -Severity _severity
         -Dict~str,_ProgressState~ _progress
-        -Timer _clear_timer
+        -Optional~Timer~ _clear_timer
+        -List~str~ _subscription_ids
         +message: str
         +severity: Severity
+        +clear_timeout_s: float
         +active_progress: list~ProgressSnapshot~
-        +set_message(text, severity)
+        +set_message(text, severity=Severity.INFO)
         +clear_message()
         +begin_progress(label, cancelable) str
         +update_progress(token, fraction, message)
@@ -87,7 +89,7 @@ sequenceDiagram
 
     Note over T: 5 seconds of silence elapse
     T-->>VM: _on_clear_timer_fired()
-    VM->>VM: _message = ""; severity = NONE
+    VM->>VM: clear message, severity to NONE
     VM-->>MW: on_message_changed callback
     MW->>MW: clear QLabel
 ```
@@ -97,7 +99,9 @@ sequenceDiagram
 Any producer can call `begin_progress` from any thread. The returned token
 scopes subsequent `update_progress` / `end_progress` / `request_cancel`
 calls. Multiple concurrent operations are supported; the View renders up to
-three rows inline and collapses the rest into a "+N more" overflow.
+three rows inline and collapses the rest into a "+N more" overflow. When
+`ProgressSnapshot.message` is non-empty the View adds a second `QLabel`
+with `"— {message}"` alongside the main label in the same progress row.
 
 ```mermaid
 sequenceDiagram
@@ -138,6 +142,9 @@ sequenceDiagram
   if a View slot calls back into the ViewModel synchronously.
 - The auto-clear `threading.Timer` is `daemon=True`. On each new message the
   existing timer is cancelled and a fresh one scheduled.
+- `shutdown()` cancels any pending timer and also unregisters every
+  EventHandler subscription via `_event_handler.unregister(cb_id)` to
+  prevent callbacks firing after the window closes.
 
 ## Configuration
 

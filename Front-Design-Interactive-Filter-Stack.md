@@ -17,35 +17,76 @@ ADR-0006 captured the structural seams that landed first (`RenderPipeline`, `Fil
 
 ## Architecture
 
+### Data Model
+
+```mermaid
+classDiagram
+    class RawDataViewModel {
+        +FilterStackViewModel filterStackViewModel
+    }
+    class FilterStackViewModel {
+        -List~FilterStackEntry~ _entries
+        +apply_preset(entries)
+        +add_filter(filt)
+        +set_pinned_parameter(type_id, name, value)
+    }
+    class FilterStackEntry {
+        +UniformVizFilter filter
+        +bool enabled
+        +bool pinned
+        +str id
+    }
+    class FilterSpec {
+        +str type_id
+        +str display_name
+        +List~ParameterSpec~ parameters
+        +bool pinned
+    }
+    class UniformVizFilter {
+        <<abstract>>
+        +FilterSpec SPEC
+        +filter(matrix) ndarray
+    }
+    RawDataViewModel --> FilterStackViewModel
+    FilterStackViewModel "1" *-- "*" FilterStackEntry
+    FilterStackEntry --> UniformVizFilter
+    UniformVizFilter --> FilterSpec : SPEC
 ```
-RawDataViewModel
-  ├── filterStackViewModel : FilterStackViewModel       ← ordered list of FilterStackEntry
-  │      └── entries[].filter : UniformVizFilter
-  │                        .SPEC : FilterSpec           ← declarative metadata; .pinned flag
-  │                        .pinned : bool               (FilterStackEntry; structural cards)
-  └── _colormap : Colormap                              (drives the terminal ColormapStage)
 
-Canonical entry order (left-to-right is render order):
-  [ADUtoKeV pinned] → [user filters …] → [ScalePreset pinned] → [Window pinned]
-                                                                       │
-                                                                       ▼
-                                                          ColormapStage → RGB
+### Pipeline Render Order
 
-FilterPipelinePanelView (right sidebar, Vis tab)
-  ├── title + scrollable area
-  │     ├── empty state label
-  │     └── _FilterStackEntryView × N           ← pinned variant hides toggle + delete; static grabber
-  │           ├── caption strip
-  │           │     ├── _DragHandle (user) | static pin label (pinned)
-  │           │     ├── filter name
-  │           │     ├── _IconToggle (enabled)   ← user only
-  │           │     └── delete QToolButton      ← user only
-  │           └── parameters body (FlowLayout of clickable pills)
-  ├── _FilterParameterPopover (one shared, parented to main window)
-  ├── _DropTargetContainer (the scroll inner widget; accepts entry-id drops)
-  ├── Colormap pinned card (terminal; [0, 1] → RGB; embedded combo)
-  └── bottom bar: Add Filter button (menu over FilterRegistry.addable_specs())
-                  + "N/M filters applied" counter
+```mermaid
+flowchart LR
+    ADU["ADU → keV\n―pinned―"]
+    USER["user filters\n0 or more"]
+    SCALE["Scaling Mode\n―pinned―"]
+    WINDOW["Display Range\n―pinned―"]
+    CMAP["ColormapStage\nRGB out"]
+    ADU --> USER --> SCALE --> WINDOW --> CMAP
+```
+
+### UI Component Hierarchy
+
+```mermaid
+graph TD
+    Panel["FilterPipelinePanelView\nright sidebar · Vis tab"]
+    Scroll["scrollable area"]
+    EntryView["_FilterStackEntryView × N\npinned variant: no toggle or delete"]
+    Caption["caption strip\n_DragHandle · name · _IconToggle · delete"]
+    Body["parameters body\nFlowLayout of clickable pills"]
+    Popover["_FilterParameterPopover\nshared instance · parented to MainWindow"]
+    DropTarget["_DropTargetContainer\nscroll inner · accepts mime drops"]
+    ColormapCard["Colormap pinned card\nterminal · 0–1 → RGB · QComboBox"]
+    AddBtn["Add Filter button\nmenu over FilterRegistry.addable_specs()"]
+
+    Panel --> Scroll
+    Panel --> Popover
+    Panel --> DropTarget
+    Panel --> ColormapCard
+    Panel --> AddBtn
+    Scroll --> EntryView
+    EntryView --> Caption
+    EntryView --> Body
 ```
 
 Three components have **no precedent elsewhere in the codebase** — the IFS UI established them:
@@ -97,7 +138,8 @@ sequenceDiagram
     Pop-->>Panel: valueChanged(new_sigma) (continuous)
     Panel->>VM: set_filter_parameter(idx, "sigma", new_sigma)
     VM-->>RVM: stack_changed → _request_render
-    Note over Panel,VM: rebuild fires; pill text updates with new σ.<br/>Popover survives because it's parented to the<br/>main window, not the destroyed entry view.
+    Note over Panel,VM: rebuild fires — pill text updates live
+    Note over Pop: Popover parented to MainWindow, survives entry rebuild
 ```
 
 ## Filter Card Anatomy

@@ -2,10 +2,10 @@
 
 **Issue:** [#79](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/79)
 **Source files:**
-`widgets/HDUVisualizationWidget.py`, `widgets/HDUVisualizationHUDWidget.py`,
+`widgets/HDUVisualizationView.py`, `widgets/HDUVisualizationHUDWidget.py`,
 `widgets/_HUDBoxSelectionItem.py`, `widgets/_HUDMagnifierBorderItem.py`,
 `widgets/_HUDAnnotationOverlaysItem.py`,
-`widgets/CaptureGraphicsView.py`, `views/RawDataView.py`,
+`widgets/CaptureGraphicsView.py`, `views/raw_data_view/_CenterImageAreaView.py`,
 `common/AnnotationOverlay.py`
 
 ## Overview
@@ -17,7 +17,7 @@ The HDU visualization area in `RawDataView` is split into two layers:
   whose scene lives in widget (screen) pixels, so its contents stay at a
   fixed visual size no matter how far the user zooms in or out.
 
-`HDUVisualizationWidget` is the container that stacks these two views over
+`HDUVisualizationView` is the container that stacks these two views over
 each other inside a small `_StackHost` child and keeps them in sync with the
 surrounding toolbar and status bar.
 
@@ -60,13 +60,13 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant VM as RawDataViewModel
-    participant RDV as RawDataView
+    participant VM as ClusterAnalysisViewModel
+    participant CIAV as _CenterImageAreaView
     participant HUD as HDUVisualizationHUDWidget
     participant Item as _HUDBoxSelectionItem
 
-    VM-->>RDV: roi_changed callback
-    RDV->>HUD: setBoxSelectionSceneRect(rect)
+    VM-->>CIAV: roi_changed callback
+    CIAV->>HUD: setBoxSelectionSceneRect(rect)
     HUD->>HUD: _reprojectBoxSelection()
     HUD->>Item: setWidgetRect(widgetRect, "W x H")
 ```
@@ -76,14 +76,14 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant VM as RawDataViewModel
-    participant RDV as RawDataView
+    participant HVV as HDUVisualizationView
     participant MGI as MagnifierGraphicsItem
     participant HUD as HDUVisualizationHUDWidget
     participant Item as _HUDMagnifierBorderItem
 
-    VM-->>RDV: magnifier_position_changed
-    RDV->>MGI: setPixelPos(row, col)
-    RDV->>HUD: refreshMagnifier()
+    VM-->>HVV: magnifier_position_changed
+    HVV->>MGI: setPixelPos(row, col)
+    HVV->>HUD: refreshMagnifier()
     HUD->>MGI: computeCurrentFigures()
     MGI-->>HUD: (min, max, central)
     HUD->>Item: setState(widgetRect, unit, mag, figures, hints)
@@ -92,6 +92,11 @@ sequenceDiagram
 `bindMagnifier` is called once at view construction so the HUD can read
 `pos`, `displaySize`, `unitLabel`, `hintLines`, and `magnificationFactor`
 directly from the scene-side magnifier during reprojection.
+
+`_CenterImageAreaView._configureHudOverlays()` also calls
+`hud.setMagnifierVisible(bool)` to show/hide the magnifier HUD chrome
+when the active tool changes, and configures `setBoxSelectionColor` and
+`setBoxSelectionBorderWidth` at construction.
 
 ## Annotation Overlay wiring
 
@@ -105,7 +110,7 @@ sequenceDiagram
     HUD->>HUD: _reprojectAnnotationOverlays()
     HUD->>HUD: mapSceneRectToWidget(QRectF from bb)
     HUD->>Item: setWidgetRects([widgetRect, ...])
-    Item-->>Caller: Repaint — yellow border at constant pen width
+    Item-->>Caller: Repaint — border color from HUDAnnotationOverlayColors.BORDER
 ```
 
 On every viewport change `_onViewportChanged` calls `_reprojectAnnotationOverlays`

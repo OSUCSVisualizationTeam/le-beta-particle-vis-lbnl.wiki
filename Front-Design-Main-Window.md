@@ -17,20 +17,21 @@ classDiagram
     class MainViewModel {
         +ConfigurationService configService
         +PhysicsConversionManager physicsManager
-        +ZMQBasedEventRepository eventRepository
-        +PrefetchingThumbnailLoaderService thumbnailService
+        +EventRepository eventRepository
+        +ThumbnailLoaderService thumbnailService
         +EventHandlerInterface eventHandler
         +ZMQEventHandlerSource eventSource
         +bool isLiveMode
         +shutdown()
-        -_createEventRepository() ZMQBasedEventRepository
-        -_createThumbnailService() PrefetchingThumbnailLoaderService
+        -_createEventRepository() EventRepository
+        -_createThumbnailService() ThumbnailLoaderService
         -_createEventSource() ZMQEventHandlerSource
     }
     class MainWindow {
         -MainViewModel viewModel
         -RawDataViewModel rawDataViewModel
         -HistoricalViewModel historicalViewModel
+        -MainWindowStatusViewModel statusViewModel
         -RawDataView rawDataView
         -HistoricalView historicalView
         -QTabWidget tabs
@@ -38,11 +39,15 @@ classDiagram
         -_setupWindowGeometry()
         -_setupCentralWidget()
         -_setupViewModels()
+        -_setupStatusBar()
         -_setupViews()
         +setupMenuBar()
         -_setupFileMenu(menuBar)
         -_setupViewMenu(menuBar)
         -_setupHelpMenu(menuBar)
+        +closeEvent(event)
+        +onOpenFile()
+        -_openClusterInRawData(cluster)
         -_onShowAbout()
         -_onEnterScreensaver()
         -_onOpenSettings()
@@ -55,8 +60,8 @@ classDiagram
     MainWindow --> MainViewModel
     MainWindow --> RawDataViewModel
     MainWindow --> HistoricalViewModel
-    MainViewModel --> ZMQBasedEventRepository
-    MainViewModel --> PrefetchingThumbnailLoaderService
+    MainViewModel --> EventRepository
+    MainViewModel --> ThumbnailLoaderService
 ```
 
 `MainViewModel` owns the infrastructure services so that `MainWindow` (a
@@ -84,7 +89,9 @@ sequenceDiagram
     MW->>MW: _setupCentralWidget()
     MW->>MW: _setupViewModels()
     MW->>RDVM: RawDataViewModel(configService, physicsManager)
+    MW->>RDVM: clusterAnalysisViewModel.setClusterExtractor(...)
     MW->>HVM: HistoricalViewModel(cfg, physics, repo, thumbService)
+    MW->>MW: _setupStatusBar()
     MW->>MW: _setupViews()
     MW->>MW: setupMenuBar()
 ```
@@ -102,9 +109,9 @@ sequenceDiagram
 - **Event infrastructure owned by ViewModel** -- `EventHandler` (the
   pub/sub dispatcher) and `ZMQEventHandlerSource` (the ZMQ SUB reader
   that feeds it) are created and started in `MainViewModel.__init__`.
-  `MainWindow._onEnterScreensaver` passes `eventHandler` to
-  `LiveModeViewModel`. On exit, `shutdown()` stops the source and
-  handler workers in order.
+  `MainWindow._onEnterScreensaver` passes `config`, `eventHandler`,
+  `repository`, `physics`, and `thumbnailService` to `LiveModeViewModel`.
+  On exit, `shutdown()` stops the source and handler workers in order.
 - **Help → About** -- `_setupHelpMenu` adds an About action. On macOS it
   uses `AboutRole` so the item appears in the application menu. The handler
   `_onShowAbout` lazy-imports `AboutViewModel` and `AboutDialog`.

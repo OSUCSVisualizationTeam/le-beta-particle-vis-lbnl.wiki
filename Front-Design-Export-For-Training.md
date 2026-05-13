@@ -18,8 +18,9 @@ is required.
 | Actor | Responsibility |
 |---|---|
 | `ClusteredEventWidget` | Emits `exportRequested` when the button is clicked |
+| `ClusterAnalysisView` | Wires `ClusteredEventWidget.exportRequested` to `ClusterAnalysisViewModel.exportSelectedCluster`; the ViewModel does not hold a direct reference to the widget |
 | `ClusterAnalysisViewModel` | Calls the injected `_export_handler` with the selected `ClusteredEventInfo` list |
-| `RawDataView` | Owns the export handler closure; resolves `fits_id`; creates `RawClusterLabelingViewModel` and `_RawClusterLabelingDialog`; removes exported clusters from the list on dialog acceptance |
+| `RawDataView` | Owns the export handler closure; resolves `fits_id` and `hdu_id`; creates `RawClusterLabelingViewModel` and `_RawClusterLabelingDialog`; removes exported clusters from the list on dialog acceptance |
 | `RawClusterLabelingViewModel` | Pure-Python VM; owns per-cluster label state; drives async EPS submission |
 | `_RawClusterLabelingDialog` | Two-page Qt dialog (FORM → SPINNER); surfaces outcomes via `QMessageBox` |
 | `ZMQBasedEventRepository` | Resolves `fits_id` by filename and auto-registers new FITS files; stores cluster records |
@@ -29,6 +30,7 @@ is required.
 ```mermaid
 sequenceDiagram
     participant W as ClusteredEventWidget
+    participant CAView as ClusterAnalysisView
     participant CA as ClusterAnalysisViewModel
     participant RV as RawDataView
     participant LVM as RawClusterLabelingViewModel
@@ -36,7 +38,8 @@ sequenceDiagram
     participant Repo as ZMQBasedEventRepository
     participant EPS as EventPersistenceService
 
-    W->>CA: exportRequested → exportSelectedCluster()
+    W->>CAView: exportRequested (Qt signal)
+    CAView->>CA: exportSelectedCluster()
     CA->>RV: _export_handler(clusters)
     RV->>LVM: new(clusters, repository, physics, fits_info_provider)
     RV->>D: new(vm, parent=window())
@@ -71,37 +74,52 @@ sequenceDiagram
 
 ## Phase State Machine
 
-```
-IDLE ──submit()──► SUBMITTING ──all stored OK──► DONE ──► QMessageBox.information → accept()
-                       │
-                  0 stored / exception
-                       │
-                       ▼
-                     ERROR ──► QMessageBox.critical → reject()
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> SUBMITTING : submit()
+    SUBMITTING --> DONE : at least one cluster stored
+    SUBMITTING --> ERROR : all submissions failed or exception
+    DONE --> [*] : QMessageBox.information then accept()
+    ERROR --> [*] : QMessageBox.critical then reject()
 ```
 
 Partial success (some clusters stored, some not) always ends as `DONE`. `ERROR`
-fires only when every labeled cluster fails or an exception propagates out of
-`_run_submission`. In both `DONE` and `ERROR` the dialog closes after the
-scientist dismisses the message box.
+fires only when `count == 0` (every labeled cluster failed) or an exception
+propagates out of `_run_submission`. In `DONE` the dialog calls `accept()`; in
+`ERROR` it calls `reject()` — the difference matters to `RawDataView`, which
+only removes clusters from the list on `QDialog.Accepted`.
 
 ## Dialog Layout (FORM page)
 
-```
-_RawClusterLabelingDialog (max height 500 px)
-+── QStackedWidget
-│   +── page 0 — FORM
-│   │   +── Callout (green-tinted info box)
-│   │   +── "Label all:" QComboBox  (ParticleType symbols)
-│   │   +── QScrollArea
-│   │       └── per cluster row:
-│   │           +── 64×64 thumbnail (EnergyClusterWidget / Viridis)
-│   │           +── σx  σy  px  /  energy keV
-│   │           +── "Label:" QComboBox
-│   +── page 1 — SPINNER
-│       +── ArcSpinner  +  "Submitting…"
-+── Button row
-    +── [Cancel]  [Add to Training Set]  (disabled until ≥1 label set)
+```mermaid
+graph TD
+    Dialog["_RawClusterLabelingDialog\nmax height 500 px"]
+    Stack["QStackedWidget"]
+    Form["page 0 — FORM"]
+    Spinner["page 1 — SPINNER"]
+    Callout["Callout\ngreen-tinted info box"]
+    LabelAll["Label all: QComboBox\nParticleType symbols"]
+    Scroll["QScrollArea"]
+    Row["per-cluster row"]
+    Thumb["64x64 thumbnail\nEnergyClusterWidget / Viridis"]
+    Stats["stats QLabel: sigmaX sigmaY px\nenergy QLabel: keV value"]
+    RowLabel["Label: QComboBox"]
+    Arc["ArcSpinner + Submitting label"]
+    Buttons["Button row\nCancel | Add to Training Set\ndisabled until 1+ label set"]
+
+    Dialog --> Stack
+    Dialog --> Buttons
+    Stack --> Form
+    Stack --> Spinner
+    Form --> Callout
+    Form --> LabelAll
+    Form --> Scroll
+    Scroll --> Row
+    Row --> Thumb
+    Row --> Stats
+    Row --> RowLabel
+    Spinner --> Arc
 ```
 
 `QMessageBox.information` / `QMessageBox.critical` appear on top of the dialog
@@ -128,8 +146,10 @@ after updating the VM.
 ## FITS Id Resolution
 
 `fits_info_provider` runs on the submission background thread (called lazily
-from `_run_submission`). It resolves the EPS database primary key for the
-currently loaded FITS file:
+from `_run_submission`). It returns `Tuple[int, int]` — `(fits_id, hdu_id)` —
+where `hdu_id` comes from `RawDataViewModel.activeIndex`. Both values are
+passed into every `ClusterStoreRequest`. The provider resolves `fits_id` as
+follows:
 
 1. Query EPS by filename — if a record exists, use its `fits_id`.
 2. If not found, read metadata from `RawDataViewModel.active_capture_info()`
@@ -156,6 +176,7 @@ ingest pipeline.
 | `set_all_labels(pt)` | Set every row to the same label |
 | `submit()` | Transitions to SUBMITTING and starts the background thread |
 | `add_phase_changed_callback(cb)` | Observer for phase transitions |
+| `remove_phase_changed_callback(cb)` | Remove a previously registered phase observer |
 
 ## Pixel Data
 

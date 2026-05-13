@@ -26,9 +26,10 @@ The system is a modular, service-oriented desktop application separating automat
 
 #### 2. Interactive Path (Human-in-the-Loop)
 1.  **Load:** User opens raw FITS file in GUI.
-2.  **Explore:** User navigates Mosaic View and applies non-destructive Filter Stack.
+2.  **Explore:** User navigates Mosaic View and applies a non-destructive Filter Stack; optionally loads a saved filter preset from a `.rcfilt` file (File → Import Filter Preset…).
 3.  **Analyze:** User runs asynchronous clustering on ROI.
 4.  **Curate:** User inspects cluster, verifies label, and stores via `EventRepository.store_cluster()` -> ZMQ REQ -> EPS -> MySQL.
+5.  **Save Preset (optional):** User exports the current filter stack to a `.rcfilt` file (File → Export Filter Preset…) for reuse in future sessions or sharing with other lab users.
 
 ## Communication Architecture
 -   **ZMQ IPC (primary):** All GUI-to-Backend and Pipeline-to-Backend communication uses ZMQ REQ/REP over Unix domain sockets (`/tmp/EPCCluster.ipc`, `/tmp/EPCFits.ipc`). The GUI never connects to MySQL directly.
@@ -60,6 +61,8 @@ graph LR
     FITS["FITS Watch<br/>Directory"]
     LocalFS[("Local File System<br/>HDF5 / ZIP")]
 
+    RcFilt[(".rcfilt<br/>Filter Presets")]
+
     RawTab -- "ZMQ REQ<br/>store_cluster" --> EPS
     HistTab -- "ZMQ REQ<br/>query_clusters" --> EPS
     HistTab -- "export request" --> ExportSvc
@@ -68,6 +71,7 @@ graph LR
     ConfigSvc -- "file read" --> YAML
     Pipeline -- "watchdog" --> FITS
     RawTab -- "file read" --> FITS
+    RawTab -- "read / write" --> RcFilt
     ExportSvc -. "FITS pixel read" .-> FITS
     ExportSvc -- "writes" --> LocalFS
 ```
@@ -86,6 +90,8 @@ graph TD
 
     RawVM --> MosaicVM["MosaicViewModel"]
     RawVM --> ClusterVM["ClusterAnalysisViewModel"]
+    RawVM --> FilterStackVM["FilterStackViewModel"]
+    FilterStackVM -. "save / load via" .-> PresetSvc["FilterPresetService\n(.rcfilt)"]
 
     HistVM --> InspectorVM["InspectorViewModel"]
     HistVM --> FilterBarVM["FilterBarViewModel"]

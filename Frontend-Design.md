@@ -6,30 +6,57 @@ business logic testable without a display server. PySide6 Views observe those
 callbacks and marshal updates to the Qt main thread with
 `QMetaObject.invokeMethod`.
 
+### Application Shell
+
 | Document | Description |
 |---|---|
-| [Raw Data View](<Front-Design-Raw-Data-View>) | Overview of the Raw Data Analysis tab — layout map, sidebar tabs, and cross-links to every feature |
+| [Main Window](<Front-Design-Main-Window>) | `QMainWindow` shell: tab widget, menu bar, status bar, and ViewModel construction |
+| [Status Bar](<Front-Design-Status-Bar>) | App-wide severity-styled message and multi-token progress surface |
+| [Settings Dialog](<Front-Design-Settings-Dialog>) | Configuration editor with pending-edit lifecycle and text filtering |
+| [About Dialog](<Front-Design-About-Dialog>) | Application metadata dialog |
+| [Live Mode Screensaver](<Front-Design-LiveModeScreensaver>) | Fullscreen animated cluster display |
+
+### Raw Data Analysis — Navigation & Visualization
+
+| Document | Description |
+|---|---|
+| [Raw Data View](<Front-Design-Raw-Data-View>) | Layout map, sidebar tabs, and cross-links to every Raw Data feature |
 | [Mosaic View](<Front-Design-Mosaic-View>) | HDU thumbnail strip navigation |
-| [Colormapping](<Front-Design-Colormapping>) | FITS-to-RGB rendering pipeline |
-| [Magnifier Tool](<Front-Design-Magnifier-Tool>) | Raw pixel magnification overlay |
 | [Zoom Controls](<Front-Design-Zoom-Controls>) | Scale in / out / reset |
-| [Box Select Tool](<Front-Design-Box-Select-Tool>) | ROI rectangle drawing & cursor behaviour |
+| [Box Select Tool](<Front-Design-Box-Select-Tool>) | ROI rectangle drawing and cursor behaviour |
+| [Magnifier Tool](<Front-Design-Magnifier-Tool>) | Raw pixel magnification overlay |
+| [Colormapping](<Front-Design-Colormapping>) | FITS-to-RGB rendering pipeline |
 | [Vertical Range Control](<Front-Design-Vertical-Range-Control>) | Unified energy threshold slider |
+| [Interactive Filter Stack](<Front-Design-Interactive-Filter-Stack>) | Runtime-editable filter chain with preset save/load (.rcfilt) |
+| [RawData Manipulation Toolbar](<Front-Design-RawDataManipulationToolbar>) | Tool-select and zoom buttons toolbar at the top of the view |
+| [HDU Visualization HUD](<Front-Design-HDU-Visualization-HUD>) | Transparent overlay layer for ROI rectangle, magnifier chrome, and annotation overlays |
+
+### Raw Data Analysis — Extraction & Analysis
+
+| Document | Description |
+|---|---|
 | [Cluster Extraction](<Front-Design-Cluster-Extraction>) | ROI-based async cluster extraction with progress overlay |
+| [Clustering Progress](<Front-Design-Clustering-Progress>) | Clustering progress tracking overlay |
 | [Clustered Event Widget](<Front-Design-Clustered-Event-Widget>) | Cluster result listing with selection and action placeholders |
 | [ROI Energy Histogram](<Front-Design-ROI-Energy-Histogram>) | Tabbed sidebar with async ROI energy histogram and cluster analysis |
+| [Export for Training](<Front-Design-Export-For-Training>) | Label selected clusters with particle type and submit to EPS in one flow |
+
+### Historical Analysis
+
+| Document | Description |
+|---|---|
 | [Event Grid & Inspector](<Front-Design-Event-Grid-Inspector>) | Historical event browser grid with detail inspector panel |
 | [Historical Filter Bar](<Front-Design-Historical-Filter-Bar>) | Filter toolbar for historical events |
-| [Clustering Progress](<Front-Design-Clustering-Progress>) | Clustering progress tracking overlay |
-| [Energy Cluster Widget](<Front-Design-Energy-Cluster-Widget>) | Reusable QLabel for thumbnails |
+
+### Shared Components & Infrastructure
+
+| Document | Description |
+|---|---|
+| [Energy Cluster Widget](<Front-Design-Energy-Cluster-Widget>) | Reusable QLabel for cluster thumbnails |
 | [Interactive Histogram Widget](<Front-Design-Interactive-Histogram-Widget>) | Reusable pyqtgraph-based histogram |
-| [ZMQ Event Repository](<Front-Design-ZMQ-Event-Repository>) | ZMQ client to communicate with Event Persistence Service |
-| [Settings Dialog](<Front-Design-Settings-Dialog>) | Configuration editor with pending-edit lifecycle and text filtering |
-| [Interactive Filter Stack](<Front-Design-Interactive-Filter-Stack>) | Runtime-editable filter chain panel in the Raw Data View's Vis tab |
-| [Live Mode Screensaver](<Front-Design-LiveModeScreensaver>) | Fullscreen animated cluster display |
-| [About Dialog](<Front-Design-About-Dialog>) | Application metadata dialog |
-| [EventHandler](<Front-Design-EventHandler>) | ZMQ push messaging infrastructure |
 | [Prefetching Thumbnail Loader](<Front-Design-Prefetching-Thumbnail-Loader>) | Async thumbnail generation with FITS HDU caching |
+| [ZMQ Event Repository](<Front-Design-ZMQ-Event-Repository>) | ZMQ client for communicating with the Event Persistence Service |
+| [EventHandler](<Front-Design-EventHandler>) | ZMQ push messaging infrastructure |
 | [ViewModel Interactions](<Front-Design-ViewModel-Interactions>) | MVVM coordination, async rendering, and placeholder code |
 
 **See also:** [Configuration Manager](<Configuration-Manager>) for the YAML-backed

@@ -1,12 +1,13 @@
 # RawDataManipulationToolbar
 
 **Issues:** [#40](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/40)
-**Source files:** `widgets/RawDataManipulationToolbar.py`, `views/RawDataView.py`,
+**Source files:** `views/raw_data_view/_RawDataManipulationToolbar.py`,
+`views/raw_data_view/_CenterImageAreaView.py`,
 `viewmodels/RawDataViewModel.py`
 
 ## Overview
 
-`RawDataManipulationToolbar` is a `QFrame` widget that owns the horizontal toolbar
+`_RawDataManipulationToolbar` is a `QFrame` widget that owns the horizontal toolbar
 at the top of the Raw Data Analysis view. It is the sole consumer of the
 `active_tool_changed` and `active_hdu_changed` ViewModel callbacks for toolbar-state
 purposes.
@@ -18,17 +19,14 @@ Responsibilities:
 - **HDU indicator** — `selectedHDULabel` (`QLabel`) at the right edge showing the
   active HDU as `"HDU N"`. Blank when no file is loaded.
 
-`RawDataView` only interacts with the toolbar through two entry points:
-
-| Method | Called by |
-|---|---|
-| `setZoomControlsEnabled(bool)` | `RawDataView.updateZoom()` during a zoom transform |
-| `setEnabled(bool)` | `RawDataView._setInteractionEnabled()` during clustering |
+`_RawDataManipulationToolbar` is owned by `_CenterImageAreaView`, not `RawDataView`.
+`_CenterImageAreaView` passes `RawDataViewModel` to the constructor; no
+post-construction wiring from the parent view is needed.
 
 ## Constructor
 
 ```python
-RawDataManipulationToolbar(viewModel: RawDataViewModel)
+_RawDataManipulationToolbar(viewModel: RawDataViewModel)
 ```
 
 Builds the UI and binds ViewModel callbacks in the constructor. No post-construction
@@ -39,7 +37,7 @@ wiring is required from the parent view.
 ```mermaid
 sequenceDiagram
     participant VM as RawDataViewModel
-    participant TB as RawDataManipulationToolbar
+    participant TB as _RawDataManipulationToolbar
     participant User
 
     User->>VM: setActiveTool(MAGNIFIER)
@@ -55,7 +53,7 @@ sequenceDiagram
     participant File as FITS file
     participant VM as RawDataViewModel
     participant MVM as MosaicViewModel
-    participant TB as RawDataManipulationToolbar
+    participant TB as _RawDataManipulationToolbar
 
     File->>VM: loadFile(path)
     VM->>MVM: setCaptures(captures)
