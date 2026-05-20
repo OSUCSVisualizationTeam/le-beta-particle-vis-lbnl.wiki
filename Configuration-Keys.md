@@ -81,6 +81,12 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:livemode** | `fallback_timeout_s` | Integer | `60` | **Deprecated.** Formerly controlled idle timeout before fallback data loading. The pipeline now refills continuously. |
 | **gui:livemode** | `left_panel_width_pct` | Float | `0.25` | Left detail panel width as a fraction of screen width (0.1–0.5). |
 | **gui:livemode** | `histogram_min_height_pct` | Float | `0.10` | Histogram minimum height as a fraction of screen height (0.05–0.5). |
+| **gui:livemode** | `badges:classifiers_enabled` | Bool | `true` | Show particle-symbol and confidence-% badges on grid thumbnails. The keV badge is always shown regardless of this setting; classifier badges are additionally hidden per-cell when the cluster's best classifier score is non-positive. |
+| **gui:livemode** | `badges:min_cell_size_px` | Integer | `48` | Minimum rendered cell side (px) at which badges are drawn. At denser grids cells become too small for legible badges and all badges (including keV) are suppressed. |
 | **gui:livemode** | `featured_hold_s` | Integer | `5` | **Deprecated.** Formerly controlled featured cluster hold time. Featured rotation is now driven by `advance_interval_ms`. |
+| **gui:livemode** | `controls:enabled` | Bool | `true` | Show the translucent control strip overlay. When false, only Esc dismisses Live Mode. |
+| **gui:livemode** | `controls:autohide_ms` | Integer | `3000` | Milliseconds of cursor inactivity before the control strip auto-hides. |
+| **gui:livemode** | `controls:background_opacity` | Float | `0.80` | Alpha (0.0–1.0) of the translucent control strip background. |
+| **gui:livemode** | `controls:icon_size_pct` | Float | `3.0` | Control strip icon size as a percentage of screen height (minimum 24 px). |
 
 > **Per-event-type overrides:** any of the `default_*` fields above can be overridden for a specific event name using the pattern `event_handler:<event_name>:<field>` (e.g. `event_handler:cluster.classified:queue_size: 200`). `EventHandler` resolves each field as `per-event override → default → hard-coded fallback`.
