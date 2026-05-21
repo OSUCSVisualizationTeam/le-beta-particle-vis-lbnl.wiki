@@ -28,6 +28,7 @@
 - [Risk Register & Mitigations](<Risk Register & Mitigations>)
 - [Data, Security, and Ethics](<Data, Security, and Ethics>)
 - [Architecture Decision Records (ADRs)](<Architecture Decision Records (ADRs)>)
+- [Design Patterns](<Design-Patterns>)
 - [API Spec](<API Spec>)
 - [Data Model & Schemas](<Data Model & Schemas>)
 - [UI / UX](<UI - UX>)
