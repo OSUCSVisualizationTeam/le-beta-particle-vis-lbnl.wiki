@@ -278,8 +278,8 @@ The **Interactive Filter Stack (IFS)** is the composable rendering pipeline that
 
 <!-- TODO: Consider removal ![IFS panel in the Vis tab](ifs-panel.png) -->
 <table>
-<tr>
-<td width=300 valign=top>
+<tr valign="top">
+<td width="300" style="border: none; border-collapse: collapse;">
 <img src="ifs-filter-popover.png" alt="Interactive Filter Stack">
 </td>
 <td>
