@@ -276,13 +276,8 @@ The absolute range labels at the top and bottom show the full data range of the 
 
 The **Interactive Filter Stack (IFS)** is the composable rendering pipeline that transforms raw pixel data from ADU values to the final colored image. It lives in the right sidebar → **Vis** tab and lets you add, reorder, enable/disable, and parameterize filters live, with the image updating after each change.
 
-<!-- TODO: Consider removal ![IFS panel in the Vis tab](ifs-panel.png) -->
-<table>
-<tr valign="top">
-<td width="300" style="border: none; border-collapse: collapse;">
-<img src="ifs-filter-popover.png" alt="Interactive Filter Stack">
-</td>
-<td>
+![IFS panel in the Vis tab](ifs-panel.png)
+
 #### Pinned Structural Filters
 
 Four filters are always present and cannot be removed or reordered:
@@ -294,9 +289,6 @@ Four filters are always present and cannot be removed or reordered:
 | **Display Range** | Last | Sets the visible intensity window (vmin / vmax). Bidirectionally linked to the VerticalRangeControl slider on the left toolbar. |
 | **Colormap** | Terminal | Applies the false-color palette. See [Colormaps](#colormaps) for available options. |
 
-</td>
-</tr>
-</table>
 
 
 #### Adding a Filter
@@ -404,6 +396,8 @@ The **Classify** button on each cluster result opens a three-page dialog that ru
 > ⚠️ **Classification model weights are not bundled with the application.**
 > The dialog and Classifier service code are always present, but the trained weight files (`mlccd_models`) must be installed separately before classification produces results. Without them, the in-flight page will time out or return an error. See [Backend Services Setup](#backend-services-setup) and contact the project lead for the weight files.
 
+![Classify Dialog](classify-dialog-pre.png)
+
 1. **Pre-flight page** — Shows the cluster thumbnail alongside σx, σy, pixel count, and energy. Click **Classify** to start.
 2. **In-flight page** — Animated spinner while the CNN, NRG, and BDT models run on a background thread.
 3. **Results page** — Displays per-model confidence scores for each cluster:
@@ -414,10 +408,7 @@ The **Classify** button on each cluster result opens a three-page dialog that ru
 
 After closing the dialog, the cluster list updates to reflect the new badges.
 
-<!-- TODO: capture screenshot: classify-dialog-pre.png -->
-![](classify-dialog-pre.png)
-<!-- TODO: capture screenshot: classify-dialog-results.png -->
-![](classify-dialog-results.png)
+![Classify Results](classify-dialog-results.png)
 
 ### Export for Training
 
