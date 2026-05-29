@@ -136,7 +136,7 @@ The key `pipeline:ingress:polling_location` controls which directory the File In
 5. Click **Apply** and confirm the save dialog.
 6. **Restart the application.** The File Ingest service reads the configured path only at startup — changes made while running are not picked up until the next launch.
 
-<!-- TODO: add screenshot: polling-location-settings.png -->
+![Polling location - Settings](polling-location-settings.png)
 
 > **Note:** If the configured path does not exist at startup, the application logs an error and the File Ingest service does not monitor for new files. Check your terminal for:
 > ```
@@ -601,8 +601,7 @@ Click any thumbnail cell in the grid (or the featured cluster) to pin it. Once p
 
 > **Note:** Live Mode requires a running Event Persistence Service. If no live events are arriving from the pipeline, it falls back to recent persisted events from the EPS database.
 
-![](live-mode.png)
-<!-- TODO: capture screenshot: live-mode-control-strip.png -->
+![Live mode](live-mode.png)
 
 ---
 
