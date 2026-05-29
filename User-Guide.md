@@ -1,9 +1,9 @@
-_Owner: OSU Visualization Team | Last updated: 2026-03-07 | Status: Draft_
+_Owner: OSU Visualization Team | Last updated: 2026-05-27 | Status: Draft_
 
 # User Guide
 
-> **Alpha Software — Phase 3 (Spring Term 2026)**
-> This application is under active development. Some features described in this guide are placeholders or require backend components that may not yet be deployed at the time of writing. Sections marked with a callout block indicate functionality owned by the backend team.
+> **Spring Term 2026**
+> This application is under active development. Sections marked with a callout block indicate functionality that depends on backend components (Event Persistence Service, Classifier Service) that may require additional setup.
 
 ## Introduction
 
@@ -21,24 +21,55 @@ This guide walks you through environment setup, launching the application, using
 
 ## Preparing the Environment
 
-### Installing Anaconda
+> **Choose your installation path:**
+> - **End user (pre-built installer)** — download a release package for your platform from the [Releases](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/releases) page, install it, then skip ahead to [Backend Services Setup](#backend-services-setup).
+> - **Developer (build from source)** — follow all sections below in order.
 
-The application uses Anaconda to manage its Python environment. Install Anaconda for your operating system:
+### Installing the Application (pre-built)
 
-- **macOS**: Download the graphical installer from the [Anaconda macOS documentation](https://docs.anaconda.com/anaconda/install/mac-os/).
-- **Windows**: Download the graphical installer from the [Anaconda Windows documentation](https://docs.anaconda.com/anaconda/install/windows/).
-- **Ubuntu / Debian**:
+Download the appropriate release package from the [Releases](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/releases) page. Files are named `LBNLVis-<platform>-<arch>-<version>.<ext>`.
+
+**macOS (DMG)**
+
+1. Download `LBNLVis-macOS-arm64-<version>.dmg` (Apple Silicon) or `LBNLVis-macOS-x86_64-<version>.dmg` (Intel).
+2. Open the DMG and drag **LE Beta Particle Visualization** to your Applications folder.
+3. On first launch, right-click the app and choose **Open** to bypass the macOS Gatekeeper warning about an unnotarized app.
+
+**Linux (AppImage)**
+
+1. Download `LBNLVis-Linux-x86_64-<version>.AppImage`.
+2. Make it executable and run it:
+   ```bash
+   chmod +x LBNLVis-Linux-x86_64-<version>.AppImage
+   ./LBNLVis-Linux-x86_64-<version>.AppImage
+   ```
+   No installation step is required. FUSE must be available on your system; on Ubuntu 22.04+ you may need `sudo apt install libfuse2`.
+
+**Windows (Installer)**
+
+1. Download `LBNLVis-Windows-x64-<version>-Setup.exe`.
+2. Run the installer. It registers the application under **Add/Remove Programs** and creates a desktop shortcut.
+
+Once installed, skip to [Backend Services Setup](#backend-services-setup).
+
+---
+
+### Developer Setup — Installing UV
+
+> The following sections are only required when building the application from source. Skip them if you installed a pre-built package above.
+
+The application uses [uv](https://docs.astral.sh/uv/) to manage its Python environment and dependencies. Install it with the standalone installer:
+
+- **macOS / Linux**:
   ```bash
-  wget https://repo.anaconda.com/archive/Anaconda3-2024.10-1-Linux-x86_64.sh
-  bash Anaconda3-2024.10-1-Linux-x86_64.sh
+  curl -LsSf https://astral.sh/uv/install.sh | sh
   ```
-- **Fedora / RHEL**:
-  ```bash
-  wget https://repo.anaconda.com/archive/Anaconda3-2024.10-1-Linux-x86_64.sh
-  bash Anaconda3-2024.10-1-Linux-x86_64.sh
+- **Windows** (PowerShell):
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
   ```
 
-After installation, restart your terminal so that the `conda` command is available.
+After installation, restart your terminal so that the `uv` command is available. For alternative installation methods, see the [uv documentation](https://docs.astral.sh/uv/getting-started/installation/).
 
 ### Cloning the Repository
 
@@ -47,36 +78,50 @@ git clone https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl.gi
 cd le-beta-particle-vis-lbnl
 ```
 
-### Backend Environment Setup
+### Frontend Environment Setup
 
-To initialize the MySQL database that is utilized by the Event Persistence Service and backend, you will need to compose the Docker container either locally or on a dedicated server.
+From the repository root, install all dependencies with uv:
 
-### Database Setup
+```bash
+uv sync
+```
 
-Under the database-docker directory in the project, add a new file named .env and insert the following:
+uv creates an isolated virtual environment automatically (`.venv/`) and pins all versions from `uv.lock`. No activation step is needed — all commands below use `uv run` to run inside the environment.
+
+**Note on `mlccd_models`:** The environment depends on the `mlccd_models` package hosted on a private GitLab repository. If `uv sync` fails on this dependency, contact the project lead for access credentials.
+
+---
+
+### Backend Services Setup
+
+> This section applies to **all installation methods**. The pre-built packages bundle both the frontend and the backend Python services (Event Persistence Service, File Ingest pipeline, Classifier service). These services start automatically when the application launches. The **only external dependency is the MySQL database**, which is not bundled and must be started separately with Docker.
+
+> ⚠️ **Classification model weights are not bundled.**
+> The Classifier service code ships with the application, but the trained model weight files (`mlccd_models`) are maintained separately and are **not included** in any release package. The **Classify** button and dialog are always available, but classification will not produce results until the weight files are installed and the Classifier service is pointed to them. Contact the project lead for access to the weight files.
+
+**Configuration file:** On first launch, the application automatically creates a configuration file at `~/mlccd_viz.yaml` (Unix) or `%APPDATA%\mlccd_viz.yaml` (Windows). You do not need to create this file manually. See the [Settings](#settings) section for details.
+
+Without the MySQL database running, the application still launches and Raw Data Analysis works fully. Historical Analysis, Live Mode, and the File Ingest pipeline will show no data (the frontend falls back to a no-op mode gracefully).
+
+**Starting the database:**
+
+You need Docker and Docker Compose. The database configuration lives in the `database-docker/` directory of the repository. If you installed the pre-built package and do not have the repository, clone it — you only need this directory and do not need to build anything:
+
+```bash
+git clone https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl.git
+```
+
+Under the `database-docker` directory, create a `.env` file:
 ```
 DB_ROOT_PASSWORD=PasswordOfYourChoice
 ```
 
-Now with Docker installed, under the database-docker directory:
+Then start the container from that directory:
 ```bash
 docker-compose up -d
 ```
-This will initialize the MySQL Docker container running on the MySQL port with the root password matching what is in the .env file. 
-The DDL eventPersistence.sql file under init-scripts will run automatically to ensure all relevant tables and procedures the program needs are instantiated and running. 
 
-### Frontend Environment Setup
-
-From the repository root, create and activate the conda environment:
-
-```bash
-conda env create -f environment.yml
-conda activate mlccd_viz
-```
-
-**Note on `mlccd_models`:** The environment depends on the `mlccd_models` package hosted on a private GitLab repository. If the installation fails on this dependency, contact the project lead for access credentials.
-
-**Configuration file:** On first launch, the application automatically creates a configuration file at `~/mlccd_viz.yaml` (Unix) or `%APPDATA%\mlccd_viz.yaml` (Windows). You do not need to create this file manually. See the [Settings](#settings) section for details.
+This starts MySQL and automatically runs `init-scripts/eventPersistence.sql` to create all required tables and procedures. The password you set here must match the `eps:db_password` configuration key in the application.
 
 ### Setting Up the Data Pipeline
 
@@ -102,11 +147,12 @@ The key `pipeline:ingress:polling_location` controls which directory the File In
 
 ## Starting the Frontend Application
 
-Activate the environment and launch:
+**Pre-built installer:** Launch **LE Beta Particle Visualization** from your Applications folder (macOS), application menu (Linux), or Start Menu / desktop shortcut (Windows).
+
+**Source build:** From the repository root:
 
 ```bash
-conda activate mlccd_viz
-python run_app.py
+uv run lbnlvis
 ```
 
 The main window opens with two tabs: **Raw Data Analysis** and **Historical Analysis**.
@@ -123,6 +169,8 @@ The menu bar provides access to the core actions:
 | **File** | Settings | _(none)_ | Open the settings dialog (Windows/Linux) |
 | **File** | Preferences | `Ctrl+,` | Open the settings dialog (macOS) |
 | **File** | Exit | `Ctrl+Q` | Close the application |
+| **File** | Export Filter Preset... | `Ctrl+Shift+E` | Save the current Raw Data filter stack to a `.rcfilt` file |
+| **File** | Import Filter Preset... | `Ctrl+Shift+I` | Load a previously saved filter stack from a `.rcfilt` file |
 | **View** | Live Mode | `Ctrl+Shift+S` | Open the fullscreen Live Mode cluster visualization |
 | **Help** | About LE Beta Vis | _(none)_ | Show application version and metadata |
 
@@ -154,7 +202,7 @@ The Raw Data Analysis tab is organized into four zones:
 2. **Top Toolbar** — Tool selection buttons (ROI, Magnifier) and zoom controls (+, 1x, -).
 3. **Left Toolbar** — The energy thresholding control (VerticalRangeControl). Appears after a file is loaded.
 4. **Center Area** — The main image canvas. Pan and interact with tools here.
-5. **Right Sidebar** — Visualization settings (colormap), filtering pipeline, and tabbed panels for Clustering and ROI Info.
+5. **Right Sidebar** — Three tabs: **Vis** (Interactive Filter Stack with the colormap dropdown at the bottom), **Clustering** (extraction controls and results), and **ROI Info** (statistics for the selected region).
 
 ![Raw data layout](raw-data-layout-annotated.png)
 
@@ -224,9 +272,76 @@ The absolute range labels at the top and bottom show the full data range of the 
 </tr>
 </table>
 
+### Interactive Filter Stack
+
+The **Interactive Filter Stack (IFS)** is the composable rendering pipeline that transforms raw pixel data from ADU values to the final colored image. It lives in the right sidebar → **Vis** tab and lets you add, reorder, enable/disable, and parameterize filters live, with the image updating after each change.
+
+<!-- TODO: Consider removal ![IFS panel in the Vis tab](ifs-panel.png) -->
+<table>
+<tr>
+<td width=300 valign=top>
+<img src="ifs-filter-popover.png" alt="Interactive Filter Stack">
+</td>
+<td>
+#### Pinned Structural Filters
+
+Four filters are always present and cannot be removed or reordered:
+
+| Card | Position | Purpose |
+|------|----------|---------|
+| **ADU → keV** | First | Converts raw pixel counts to keV using sensor calibration. All user filters operate on keV values. |
+| **Scaling Mode** | Second-to-last | Applies Linear, Log, or Sqrt scale to the image buffer. |
+| **Display Range** | Last | Sets the visible intensity window (vmin / vmax). Bidirectionally linked to the VerticalRangeControl slider on the left toolbar. |
+| **Colormap** | Terminal | Applies the false-color palette. See [Colormaps](#colormaps) for available options. |
+
+</td>
+</tr>
+</table>
+
+
+#### Adding a Filter
+
+1. Click the **Add Filter** button at the top of the Vis tab.
+2. Choose a filter type from the dropdown menu.
+
+Available user-addable filters:
+
+| Filter | Description |
+|--------|-------------|
+| **Gaussian Blur** | Applies a Gaussian spatial blur. Parameter: `sigma` (standard deviation in pixels). |
+| **Clip to Range** | Clamps all values to a `[min, max]` interval. |
+| **Offset** | Adds a constant offset to every pixel value. |
+| **Replace In Range** | Substitutes pixels within a value range with a constant. |
+| **Scale** | Multiplies every pixel by a constant factor. |
+
+New filters insert between the ADU → keV card and the Scaling Mode card, so they always operate in the keV domain.
+
+#### Filter Card Anatomy
+
+Each filter card shows:
+- **Enable/disable toggle** (left) — unchecking the toggle skips that filter in the pipeline without deleting it.
+- **Filter name + parameter pills** (center) — each pill displays a parameter name and its current value.
+- **Drag handle ≡** (right) — drag to reorder user filters. Pinned cards cannot be moved.
+- **✕ delete button** — removes user-added filters. Not shown on pinned cards.
+
+#### Editing Parameters
+
+Click any **parameter pill** to open a live-preview popover. Changes apply immediately to the image while the popover is open. Press Enter or click elsewhere to close.
+
+<!-- ![](ifs-filter-popover.png) -->
+
+#### Filter Presets
+
+Save and restore the entire filter stack (all user-added filters and their parameters) as a `.rcfilt` file:
+
+- **Save preset**: **File > Export Filter Preset...** (`Ctrl+Shift+E`) — opens a dialog to add a note, then saves to the chosen path.
+- **Load preset**: **File > Import Filter Preset...** (`Ctrl+Shift+I`) — replaces the current user filters with those from the file. Pinned structural filters are not affected.
+
+---
+
 ### Colormaps
 
-The **Colormap** dropdown in the right sidebar's Visualization section lets you change the false-color palette applied to the image. Eight colormaps are available:
+The colormap is the **terminal pinned card** at the bottom of the Interactive Filter Stack panel (right sidebar → **Vis** tab). It is always present and cannot be removed or reordered. A dropdown lets you select from eight palettes:
 
 | Colormap | Description |
 |----------|-------------|
@@ -239,7 +354,7 @@ The **Colormap** dropdown in the right sidebar's Visualization section lets you 
 | **hot** | Black-red-yellow-white heat scale |
 | **cool** | Cyan-magenta gradient |
 
-The default colormap is configurable via `gui:raw_analysis:default_colormap`.
+The default colormap is configurable via `gui:raw_analysis:default_colormap`. See [Interactive Filter Stack](#interactive-filter-stack) for full details on the Vis tab panel.
 
 ### Cluster Extraction
 
@@ -264,8 +379,8 @@ Switch to the **ROI Info** tab to see aggregate statistics about the selected re
 
 Two additional buttons appear on each cluster result:
 
-- **Classify** — Runs the selected cluster through the classification model. _(Requires model weights; not yet available.)_
-- **Export for Training** — Exports the cluster data for model training and data curation to address model drift. _(Placeholder; requires backend integration.)_
+- **Classify** — Opens the [Classify Clusters](#classify-clusters) dialog to run CNN, NRG, and BDT models on the selected cluster. Requires a running Classifier service; see [Features requiring additional components](#features-that-require-additional-components).
+- **Export for Training** — Opens the [Export for Training](#export-for-training) labeling dialog to assign a ground-truth particle type and submit the cluster directly to the Event Persistence Service training set.
 
 ![Clustering results](clustering-results.png)
 
@@ -282,6 +397,46 @@ Four extraction backends are available, configurable via `gui:raw_analysis:clust
 
 The extraction timeout defaults to 300 seconds (`gui:raw_analysis:clustering_timeout_seconds`). A warning dialog appears if the extraction exceeds this limit.
 
+### Classify Clusters
+
+The **Classify** button on each cluster result opens a three-page dialog that runs the three classification models on the selected cluster.
+
+> ⚠️ **Classification model weights are not bundled with the application.**
+> The dialog and Classifier service code are always present, but the trained weight files (`mlccd_models`) must be installed separately before classification produces results. Without them, the in-flight page will time out or return an error. See [Backend Services Setup](#backend-services-setup) and contact the project lead for the weight files.
+
+1. **Pre-flight page** — Shows the cluster thumbnail alongside σx, σy, pixel count, and energy. Click **Classify** to start.
+2. **In-flight page** — Animated spinner while the CNN, NRG, and BDT models run on a background thread.
+3. **Results page** — Displays per-model confidence scores for each cluster:
+   - Scores **≥ 75%** are shown in green (positive classification)
+   - Scores **50–74%** are shown in yellow (borderline)
+   - Scores **< 50%** are shown in gray (no classification)
+   - The inferred particle type badge is shown alongside the scores
+
+After closing the dialog, the cluster list updates to reflect the new badges.
+
+<!-- TODO: capture screenshot: classify-dialog-pre.png -->
+![](classify-dialog-pre.png)
+<!-- TODO: capture screenshot: classify-dialog-results.png -->
+![](classify-dialog-results.png)
+
+### Export for Training
+
+The **Export for Training** button sends selected clusters to the Event Persistence Service with scientist-assigned ground-truth labels. These labeled records feed future model training and support addressing model drift.
+
+> **Requires a running Event Persistence Service.** Clusters with no label assigned ("?") are not submitted.
+
+1. Select one or more clusters in the Clustering tab.
+2. Click **Export for Training** → the labeling dialog opens.
+3. **Labeling page**:
+   - Each cluster row shows a 64×64 thumbnail, σ values, pixel count, and energy.
+   - Choose a **particle type label** from the dropdown on each row: ³H, μ, e⁻, γ, α, or ? (unset).
+   - Use **Label all** at the top to apply the same label to every row at once.
+4. The **Add to Training Set** button enables once at least one non-? label is assigned.
+5. Click **Add to Training Set** → a spinner appears while records are submitted.
+6. A confirmation dialog reports how many clusters were stored successfully. The dialog closes and those clusters are removed from the extraction list.
+
+![](export-training-dialog.png)
+
 ---
 
 ## Historical Event Analysis
@@ -290,11 +445,11 @@ The Historical Event Analysis tab lets you browse and inspect particle events th
 
 ### Event Persistence Service
 
-The Historical Analysis mode requires a running Event Persistence Service (EPS). The frontend communicates with the EPS via ZMQ IPC sockets (configurable via `eps:cluster_ipc`, `eps:fits_ipc`, `eps:command_ipc`).
+The Event Persistence Service (EPS) is bundled with the application and starts automatically at launch — no separate installation is required. The frontend communicates with it via ZMQ IPC sockets (configurable via `eps:cluster_ipc`, `eps:fits_ipc`, `eps:command_ipc`). The EPS and File Ingest service exit gracefully when the application is closed.
 
-The EPS and File Ingest service run automatically at application start and exit gracefully when the application is closed. 
+The EPS requires a running MySQL database to store and retrieve events. Without it, the frontend falls back to a `NoOpEventRepository` and Historical Analysis shows no data. See [Backend Services Setup](#backend-services-setup) for database setup instructions.
 
-If the EPS is unreachable (Most likely due to unreachable configured endpoints on different platforms), the frontend falls back to a `NoOpEventRepository`. The timeout for ZMQ operations is 5000 ms by default (`eps:timeout_ms`).
+If the EPS is unreachable (most likely due to mismatched ZMQ endpoint configuration across platforms), the timeout is 5000 ms by default (`eps:timeout_ms`).
 
 
 ### Quick Filter Bar
@@ -309,6 +464,7 @@ The filter bar at the top of the Historical Analysis tab provides inline access 
 | **Reset** button | Clears all filters to defaults |
 | **Advanced...** button | Opens the full Advanced Filter Dialog |
 | **Apply** button | Executes the query with current filters |
+| **Save** button | Exports the currently filtered events to an HDF5 file. **Disabled** when the time preset is "All time" or the time window exceeds the configured maximum. See [Exporting Historical Data](#exporting-historical-data). |
 | **Event count** label | Shows the number of events matching the current filter |
 
 Selecting "Custom" in the Time dropdown automatically opens the Advanced Filter Dialog.
@@ -369,18 +525,93 @@ The right panel shows detailed information about the selected event:
 - **Classification threshold** — Scores at or above 0.75 (configurable via `gui:historical:classification_threshold`) are considered positive classifications.
 - **Metadata** — Timestamps, FITS ID, cluster ID, pixel count, sigma X/Y, and energy statistics.
 - **Energy Distribution histogram** — An interactive histogram of pixel energies with hover tooltips. The histogram uses 50 bins by default (`gui:inspector:histogram_bins`).
+- **Open in Raw Data Analysis** button — Loads the cluster's original FITS file in the Raw Data Analysis tab, selects the correct HDU, and centers the view on the cluster. This button is enabled only when the cluster has an associated FITS file path; it is grayed out for clusters ingested without file metadata.
+
+![](event-inspector-open-button.png)
 
 ![Event inspector](event-inspector.png)
 
+### Exporting Historical Data
+
+The **Save** button in the Historical Analysis filter bar exports the currently filtered set of events to a self-describing HDF5 file (`.h5`). An optional ZIP archive of per-cluster PNG "Cluster Cards" can be included.
+
+> ⚠️ **The Save button is disabled in two cases:**
+>
+> 1. **The time preset is "All time"** — you must select a specific time window (e.g., Last 7 days or Custom) before the button becomes active.
+> 2. **The custom time window exceeds the configured maximum** (`gui:export:max_time_window_days`, default 30 days) — the tooltip on the disabled button reports the exact violation.
+>
+> Hover over the grayed-out Save button to read the exact reason in the tooltip.
+>
+> **Need to export a wider window right now?** You can self-serve by setting `gui:export:max_time_window_days` to a very large value (e.g., 3650 for 10 years) in **File > Settings**. Be aware that exporting very large windows can cause slow response times or an out-of-memory crash depending on how many events match the filter. Restore the value to 30 once you are done.
+
+![Historical filter bar with Save enabled](historical-filter-bar-save-enabled.png)
+
+![Historical filter bar with Save disabled (All time preset)](historical-filter-bar-save-disabled.png)
+
+**Export steps:**
+
+1. Apply a time-windowed filter in the filter bar (select a preset other than "All time").
+2. Click **Apply** to load matching events.
+3. Click **Save** — the Export Options dialog appears. Choose whether to include PNG Cluster Cards alongside the HDF5 file.
+4. Choose an output filename in the file dialog. The default name is `mlccd-export-YYYYMMDD-HHMMSS.h5`.
+5. A progress bar appears in the status bar at the bottom of the window. Click **Cancel** in the status bar to abort; any partial output is deleted automatically.
+
+![Export options dialog](export-options-dialog.png)
+
+**While an export is running**, the Save button changes to **Cancel** (highlighted in red) and all filter controls are locked.
+
+**HDF5 file structure:**
+
+| Path | Contents |
+|------|----------|
+| `/clusters` | Tabular dataset — one row per cluster, 23 columns: geometry, energy (ADU and keV), CNN/NRG/BDT scores, particle type labels, FITS provenance |
+| `/images/<cluster_id>` | 2D float64 array of raw ADU pixel values per cluster (gzip-compressed) |
+| `/export_info` | Provenance attributes: app version, export timestamp, filter settings, calibration factors, hostname |
+
+**Configuration keys:**
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `gui:export:max_time_window_days` | 30 | Maximum exportable time window in days |
+| `gui:export:default_path` | `~` | Default directory for the file save dialog |
+
 ### Live Mode
 
-Live Mode is a fullscreen, non-interactive visualization of incoming classified beta-particle clusters as they arrive from the backend pipeline.
+Live Mode is a fullscreen interactive display of incoming classified beta-particle clusters. It serves as a kiosk or presentation mode for laboratory demonstrations.
 
-1. Select **View > Live Mode** from the menu bar (or press `Ctrl+Shift+S`).
-2. A fullscreen dialog opens with a featured cluster detail panel on the left and an animated snake-path thumbnail grid of recent detections on the right.
-3. Press any key or click anywhere to dismiss and return to the main window.
+**Opening Live Mode:** Select **View > Live Mode** (`Ctrl+Shift+S`). A fullscreen dialog opens.
 
-Live Mode requires a running Event Persistence Service. If no live clusters are available, it falls back to recent persisted events.
+**Layout:**
+
+- **Left panel** — Featured cluster: large thumbnail, energy histogram, metadata stats, and a sensor location minimap showing where on the CCD the cluster landed.
+- **Right panel** — Animated snake-path grid of the most recent detections. Each cell shows classification badges (particle type, confidence %, energy).
+
+**Control strip** (top of the left panel):
+
+| Control | Action |
+|---------|--------|
+| Pause / Play | Freezes or resumes the advance timer. Also toggled with `Space`. |
+| Save Frame | Exports the currently featured cluster to a `.h5` file via the same HDF5 pipeline used by historical export. |
+| Exit | Closes Live Mode and returns to the main window. Also triggered with `Esc`. |
+
+**Pinning a cluster:**
+
+Click any thumbnail cell in the grid (or the featured cluster) to pin it. Once pinned, two actions appear:
+
+- **Details** — Navigates to the Historical Analysis tab with the pinned cluster selected in the inspector.
+- **Unpin** — Releases the pin and resumes normal cycling.
+
+**Keyboard shortcuts:**
+
+| Key | Action |
+|-----|--------|
+| `Space` | Pause / Resume |
+| `Esc` | Exit Live Mode |
+
+> **Note:** Live Mode requires a running Event Persistence Service. If no live events are arriving from the pipeline, it falls back to recent persisted events from the EPS database.
+
+![](live-mode.png)
+<!-- TODO: capture screenshot: live-mode-control-strip.png -->
 
 ---
 
@@ -452,6 +683,10 @@ For a complete list of all configuration keys, their types, defaults, and descri
 | Scroll wheel | Adjust magnifier zoom (Magnifier tool active) |
 | Arrow keys | Nudge magnifier position by 1 pixel |
 | `Ctrl+Shift+S` | Enter Live Mode |
+| `Space` | Pause / Resume Live Mode animation |
+| `Esc` | Exit Live Mode |
+| `Ctrl+Shift+E` | Export current filter stack to a `.rcfilt` preset file |
+| `Ctrl+Shift+I` | Import a filter stack from a `.rcfilt` preset file |
 
 ---
 
@@ -459,20 +694,18 @@ For a complete list of all configuration keys, their types, defaults, and descri
 
 ### The Historical Analysis tab shows no events
 
-
-The most common cause is that the Event Persistence Service (EPS) is not running. Check your terminal for messages like:
+The EPS is bundled and starts with the application, so the most common cause is that the **MySQL database is not running**. Check your terminal for messages like:
 ```
 NoOpEventRepository: no EPS connection available
 ```
-This means the frontend could not connect to the EPS and fell back to a no-op repository.
 
-Additional checks:
+Steps to resolve:
 
-- Verify that the `eps:cluster_ipc`, `eps:fits_ipc`, and `eps:command_ipc` configuration keys point to the correct ZMQ endpoints.
-- These endpoints should follow the defaults (i.e. ipc:///tmp/EPCFits.ipc) on Linux and MacOS, ipc://EPCFits.ipc on Windows (Remove /tmp/).
-- The database connection settings will need to be adjusted for any changes to the Docker .env password. 
-- Ensure the database is accessible and contains classified events (from frontend storage, or from the file ingest automatically saving them).
-- Try increasing `eps:timeout_ms` if you suspect network latency.
+1. **Verify Docker is running** and the MySQL container is up: `docker ps` should show the `database-docker` container. If not, run `docker-compose up -d` from the `database-docker/` directory.
+2. **Check the password** — if you changed `DB_ROOT_PASSWORD` in `.env`, update `eps:db_password` in the application settings to match.
+3. **Verify ZMQ endpoint configuration** — the `eps:cluster_ipc`, `eps:fits_ipc`, and `eps:command_ipc` keys must match the defaults: `ipc:///tmp/EPCFits.ipc` on Linux/macOS, `ipc://EPCFits.ipc` on Windows.
+4. **Ensure events exist** — a fresh database is empty. Run the File Ingest pipeline on a FITS directory, or manually extract and export clusters from Raw Data Analysis to populate it.
+5. **Increase the timeout** via `eps:timeout_ms` if the EPS starts slowly on your hardware.
 
 ### Settings are behaving unexpectedly
 
@@ -492,8 +725,9 @@ Some features require components that may not be installed or running:
 
 | Feature | Required Component | Status |
 |---------|--------------------|--------|
-| Classification (Classify button) | ML model weights (`mlccd_models`) | Not yet bundled |
-| Export for Training | Backend export endpoint | Placeholder |
+| Classification (Classify button) | `mlccd_models` weight files (not bundled) | Service code is bundled; weights must be installed separately — contact project lead |
+| Export for Training | Event Persistence Service | Requires running EPS |
+| H5 Historical Export | None | Ships with the application |
 | Live Mode | Event Persistence Service | Requires running EPS |
 | Historical Event Analysis | Event Persistence Service | Requires running EPS |
 
@@ -502,9 +736,7 @@ Some features require components that may not be installed or running:
 ## Known Limitations
 
 - **Non-square ROIs** are internally zero-padded to a square matrix for the LBNL classical extractor (10x10 output).
-- **Filtering Pipeline** in the Raw Data Analysis right sidebar is not yet implemented (planned for a future phase).
-- **Classification models** are not bundled with the application. The current models are tritium-focused.
-- **Export for Training** is a placeholder — the backend integration is not yet complete.
+- **Classification model weights** (`mlccd_models`) are not bundled with the application. The Classify dialog opens regardless, but requires a running Classifier service to produce results. The current models are tritium-focused.
 - **Single ROI only** — Only one ROI can be active at a time. Drawing a new ROI replaces the previous one.
 - **Clustering timeout** defaults to 300 seconds. Large ROIs on high-resolution images may require increasing this value via `gui:raw_analysis:clustering_timeout_seconds`.
 - **Live Mode auto-refresh** may increase CPU usage when the advance interval is set very low. The default of 3000 ms advances the featured cluster grid every 3 seconds; this is configurable via `gui:livemode:advance_interval_ms`.
@@ -524,5 +756,8 @@ Some features require components that may not be installed or running:
 | **CCD** | Charge-Coupled Device — the sensor that captures the image data. |
 | **EPS** | Event Persistence Service — the backend service that stores and serves classified events. |
 | **σ (sigma)** | Standard deviation — used as a threshold multiplier to distinguish signal from background noise in cluster extraction. |
+| **IFS** | Interactive Filter Stack — the composable chain of visualization filters in the Raw Data Analysis Vis tab. |
+| **Cluster Card** | A PNG export of a single cluster event, annotated with energy, σ values, classification scores, and a colorbar. Optionally bundled into the HDF5 export ZIP. |
+| **Filter Preset** | A saved snapshot of the Interactive Filter Stack (user-added filters and their parameters) stored as a `.rcfilt` JSON file. |
 
 For a more comprehensive glossary, see the [Glossary](<Glossary>) wiki page.
