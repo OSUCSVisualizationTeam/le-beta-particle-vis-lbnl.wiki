@@ -8,18 +8,44 @@ and inspecting classified particle events.
 - **EventGridWidget** — Sectioned grid with per-section `QListView`
   widgets inside a `QScrollArea`, kinetic scrolling, configurable
   column constraints, and sticky section headers.  Groups clusters
-  by observation date and FITS filename.  Orchestrates
-  `_EventItemDelegate` but holds no business state (all
+  by observation date and FITS filename.  Orchestrates its
+  collaborators (`_EventItemDelegate`, `_EventGridSectionController`,
+  `_StickyHeaderOverlay`, `_VisibleRangeTracker`,
+  `_SlidingWindowPager`) but holds no business state (all
   event/selection state lives in `HistoricalViewModel`)
-- **_EventGridSectionGrouping** (`widgets/_EventGridSectionGrouping.py`) — Pure Python
+- **_EventGridSectionRow** (`widgets/event_grid/_EventGridSectionRow.py`) —
+  the `_SectionRow` dataclass (header widget + list view + model for
+  one resident section). Lives in its own module so the Qt-holding
+  collaborators below can type-hint it without importing from
+  `EventGridWidget.py`
+- **_EventGridSectionController** (`widgets/event_grid/_EventGridSectionController.py`) —
+  builds, tears down, and sizes per-section widgets, and translates
+  their raw Qt signals (header nav buttons, list view clicks) into
+  flat-index callbacks. Holds a live reference to `EventGridWidget`'s
+  `_sections` list, same ownership pattern as `_SlidingWindowPager`
+- **_EventGridSectionGrouping** (`widgets/event_grid/_EventGridSectionGrouping.py`) — Pure Python
   module containing `group_clusters()` and `flat_index_to_section()`.
   No Qt dependency so it can be unit-tested without `QApplication`
-- **_EventItemDelegate** (`widgets/_EventItemDelegate.py`) — internal
+- **_EventItemDelegate** (`widgets/event_grid/_EventItemDelegate.py`) — internal
   `QStyledItemDelegate` responsible solely for painting: background,
   thumbnail, particle/confidence badges, and energy label. Extracted
   into its own module to keep paint logic separate from grid
   orchestration. Also owns the `CLUSTER_ROLE` and `THUMBNAIL_ROLE`
   constants
+- **_StickyHeaderOverlay** (`widgets/event_grid/_StickyHeaderOverlay.py`) —
+  owns the floating section header and its positioning math (active
+  section detection, navigation-signal rewiring). Composed into
+  `EventGridWidget` with a live reference to its `_sections` list
+- **_VisibleRangeTracker** (`widgets/event_grid/_VisibleRangeTracker.py`) —
+  owns the leading/trailing debounce timers and the scroll-offset →
+  flat-index mapping that drives `visibleRangeChanged`. Composed into
+  `EventGridWidget` the same way
+- **_SlidingWindowPager** (`widgets/event_grid/_SlidingWindowPager.py`) —
+  applies the append/prepend/evict diffs to the resident section
+  window (see [Paged Retrieval & Sliding Window](#paged-retrieval--sliding-window)).
+  Section construction/removal is delegated to `_EventGridSectionController`
+  via injected callables, since that logic also builds the per-row
+  Qt widgets the pager has no reason to know how to construct
 - **HistoricalEventInspector** — View (`QScrollArea`) displaying
   an `EnergyClusterWidget` thumbnail, rich-text detail label, and
   async histogram
@@ -30,7 +56,9 @@ and inspecting classified particle events.
   ndarray → QPixmap conversion pipeline (see
   [energy-cluster-widget.md](<Front-Design-Energy-Cluster-Widget>))
 - **HistoricalViewModel** — Pure Python ViewModel managing event
-  list, selection, loading state, and configuration properties
+  list, selection, loading state, configuration properties, and a
+  bounded bidirectional sliding window of paged clusters (see
+  [Paged Retrieval & Sliding Window](#paged-retrieval--sliding-window))
 - **HistogramRenderer** — ABC in `common/` with
   `MatplotlibHistogramRenderer` (production) and
   `MockHistogramRenderer` (testing)
@@ -87,9 +115,9 @@ sequenceDiagram
     View->>Overlay: showOverlay() [spinner]
     View->>View: Disable Apply button
     VM->>Thread: spawn _fetch_events_worker
-    Thread->>Repo: fetch_events() / query_clusters()
-    Repo-->>Thread: List[Cluster]
-    Thread->>VM: _events = result
+    Thread->>Repo: fetch_clusters(filter, limit, offset=0)
+    Repo-->>Thread: List[Cluster] (first page only)
+    Thread->>VM: _events = first page
     Thread->>VM: _setLoading(False)
     VM-->>View: loading_changed(False) [via Qt.AutoConnection]
     View->>Overlay: hideOverlay()
@@ -187,9 +215,75 @@ sequenceDiagram
     Grid->>Grid: _updateStickyOverlay()
 ```
 
+## Paged Retrieval & Sliding Window
+
+`loadEvents()` fetches only the first page of clusters
+(`EventRepository.fetch_clusters(filter, limit, offset=0)`, bounded
+by `eps:retrieval_limit_default`). Further pages are fetched on
+demand as the user scrolls — there is no "Load More" button; the
+grid's existing `visibleRangeChanged` scroll signal drives both
+thumbnail prefetch and page fetching.
+
+Every "flat index" used across `HistoricalViewModel`,
+`EventGridWidget`, and `ThumbnailLoaderService` is a **stable global
+cluster index** — its position in the backend's full ordering, not a
+position in whatever page happens to be resident. This is what lets
+old pages be evicted without renumbering anything that survives.
+
+`HistoricalViewModel` holds a bounded deque of pages (hardcoded cap:
+3 pages — current plus one buffer page on each side). When a forward
+or backward fetch grows the window past the cap, the page on the
+opposite edge is evicted. If the user scrolls back into an evicted
+range, it is treated as a cache miss and re-fetched from EPS — there
+is no permanent loss, only an extra round-trip.
+
+`EventGridWidget`'s sections (grouped by date/FITS filename) are
+**independent** of EPS page boundaries — a section can straddle a
+page edge. Eviction therefore supports partially trimming a section
+(advancing its `start_index`/shrinking its `count`) rather than only
+removing whole sections; this arithmetic lives in
+`_EventGridSectionGrouping.py` (`merge_or_append_sections`,
+`merge_or_prepend_sections`, `evict_front_sections`,
+`evict_back_sections`) so it is unit-tested without `QApplication`.
+
+Prepending content above the viewport and evicting from the front
+both adjust `QScrollArea`'s vertical scrollbar synchronously (by the
+exact pixel height added/removed) so the user's visual scroll
+position never jumps. Evicting from the back needs no compensation —
+it only ever happens once the user has scrolled toward the front, so
+the evicted range is already below the viewport.
+
+The grid's event count label reads "N loaded" rather than a total
+match count, since the resident window is a subset of the filtered
+result set and EPS's paged-retrieval response carries no total-count
+field.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Grid as EventGridWidget
+    participant View as HistoricalView
+    participant VM as HistoricalViewModel
+    participant Repo as EventRepository
+
+    User->>Grid: Scroll near window's tail
+    Grid-->>View: visibleRangeChanged(first, last)
+    View->>VM: request_next_page_if_needed(first, last)
+    VM->>Repo: fetch_clusters(filter, limit, offset=window_end)
+    Repo-->>VM: List[Cluster] (next page)
+    VM->>VM: append page; evict front page if window > 3 pages
+    VM-->>View: events_appended(chunk)
+    View->>Grid: appendEvents(chunk)
+    opt window exceeded cap
+        VM-->>View: events_evicted(offset, count)
+        View->>Grid: evictFront(offset, count)
+        Grid->>Grid: scrollbar -= removed_height
+    end
+```
+
 ## Section Header Widget
 
-`EventGridSectionHeaderWidget` (`widgets/_EventGridSectionHeaderWidget.py`)
+`EventGridSectionHeaderWidget` (`widgets/event_grid/_EventGridSectionHeaderWidget.py`)
 is a three-column composite `QWidget` with `QHBoxLayout`:
 
 ```
@@ -286,3 +380,9 @@ threshold is configurable via `gui:historical:classification_threshold`.
 | `gui:historical:grid_section_header_height` | Int | 48 | Section header height hint (px, actual height auto-detected from widget layout) |
 | `gui:inspector:histogram_bins` | Int | 50 | Histogram bin count |
 | `gui:raw_analysis:display_energy_in_kev` | Bool | true | Energy in keV vs ADU |
+| `eps:retrieval_limit_default` | Int | 500 | Page size for the grid's paged cluster fetch (see EPS config docs) |
+
+The sliding window's page cap (3 pages resident) and the forward/
+backward fetch-trigger distance (`gui:historical:scroll_prefetch_buffer`,
+already used for thumbnail look-ahead) are not separate config keys —
+see [Paged Retrieval & Sliding Window](#paged-retrieval--sliding-window).

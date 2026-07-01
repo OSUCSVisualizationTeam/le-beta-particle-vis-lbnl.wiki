@@ -524,24 +524,13 @@ The right panel shows detailed information about the selected event:
 
 ### Exporting Historical Data
 
-The **Save** button in the Historical Analysis filter bar exports the currently filtered set of events to a self-describing HDF5 file (`.h5`). An optional ZIP archive of per-cluster PNG "Cluster Cards" can be included.
-
-> ⚠️ **The Save button is disabled in two cases:**
->
-> 1. **The time preset is "All time"** — you must select a specific time window (e.g., Last 7 days or Custom) before the button becomes active.
-> 2. **The custom time window exceeds the configured maximum** (`gui:export:max_time_window_days`, default 30 days) — the tooltip on the disabled button reports the exact violation.
->
-> Hover over the grayed-out Save button to read the exact reason in the tooltip.
->
-> **Need to export a wider window right now?** You can self-serve by setting `gui:export:max_time_window_days` to a very large value (e.g., 3650 for 10 years) in **File > Settings**. Be aware that exporting very large windows can cause slow response times or an out-of-memory crash depending on how many events match the filter. Restore the value to 30 once you are done.
+The **Save** button in the Historical Analysis filter bar exports the currently filtered set of events to a self-describing HDF5 file (`.h5`). An optional ZIP archive of per-cluster PNG "Cluster Cards" can be included. Export pages through the full filtered result set in chunks, so there is no restriction on the time preset or window size — exporting "All time" is supported and fetches every matching cluster.
 
 ![Historical filter bar with Save enabled](historical-filter-bar-save-enabled.png)
 
-![Historical filter bar with Save disabled (All time preset)](historical-filter-bar-save-disabled.png)
-
 **Export steps:**
 
-1. Apply a time-windowed filter in the filter bar (select a preset other than "All time").
+1. Apply a filter in the filter bar (any time preset, including "All time").
 2. Click **Apply** to load matching events.
 3. Click **Save** — the Export Options dialog appears. Choose whether to include PNG Cluster Cards alongside the HDF5 file.
 4. Choose an output filename in the file dialog. The default name is `mlccd-export-YYYYMMDD-HHMMSS.h5`.
@@ -563,7 +552,6 @@ The **Save** button in the Historical Analysis filter bar exports the currently 
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `gui:export:max_time_window_days` | 30 | Maximum exportable time window in days |
 | `gui:export:default_path` | `~` | Default directory for the file save dialog |
 
 ### Live Mode

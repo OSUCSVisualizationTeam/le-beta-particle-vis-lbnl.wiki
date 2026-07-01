@@ -234,6 +234,10 @@ Owned drop-indicator visuals are used instead of any system-supplied feedback so
 
 `FilterStackViewModel.move_filter` is a pop-then-insert operation; when dragging downward (`from_index < gap`), removing the source entry shifts every entry below up by one, so the target `to_index = gap - 1`. When dragging upward (`from_index >= gap`), no shift; `to_index = gap`. The panel handles this translation before calling `vm.move_filter_by_id(entry_id, to_index)`.
 
+### Widget lifetime during exec()
+
+`QDrag.exec()` blocks the calling `_DragHandle` until the drop is processed. Because the drop handler calls `vm.move_filter_by_id`, which fires `stack_changed` and rebuilds every entry view, the source card — and its `_DragHandle` — can be destroyed *while* `exec()` is still blocking. Execution then resumes on a `self` whose C++ object no longer exists, so the lines after `exec()` are guarded with `shiboken6.isValid(self)` and return early if the handle is gone (issue #203). `tests/test_DragHandleLifetimeUI.py` reproduces the deletion-mid-exec race by deleting the handle from a monkeypatched `QDrag.exec`.
+
 ## Add Filter Menu
 
 The Add Filter button (`QPushButton.setMenu(QMenu)`) enumerates `FilterRegistry.addable_specs()` — the non-pinned subset of `BUILTIN_FILTERS`. Pinned structural filters are seeded by `FilterStackViewModel` and never user-addable, so they are excluded from the menu. Each entry becomes a menu action: clicking it instantiates `spec.filter_class()` (which uses the constructor's defaults) and `vm.add_filter(filter)` inserts it in the open middle region of the stack (before `ScalePreset`).

@@ -51,13 +51,15 @@ Three reusable mocks live in `tests/`:
 For one-off fakes (e.g., a slow or failing repository), define them inline in the test file.
 
 ### Qt UI tests (excluded from CI)
-Six test files require a display server and are explicitly `--ignore`d in CI:
+Eight test files require a display server and are explicitly `--ignore`d in CI:
 -   `test_MagnifierGraphicsItem.py`
 -   `test_CaptureGraphicsView.py`
 -   `test_SectionHeaderFormatting.py`
 -   `test_VerticalRangeControlUI.py`
 -   `test_HUDBoxSelectionItem.py`
 -   `test_HUDMagnifierBorderItem.py`
+-   `test_HDUVisualizationHUDWidget.py`
+-   `test_DragHandleLifetimeUI.py`
 
 Each carries a header comment noting the exclusion. To run them locally (requires a display or Xvfb):
 ```bash

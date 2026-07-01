@@ -12,7 +12,6 @@ This document serves as the authoritative registry for all configuration keys us
 | **global:physics** | `ped_width` | Integer | `1400` | Pedestal width (background noise level in ADU) used as the base for sigma-threshold clustering. |
 | **gui:export** | `default_path` | Directory Path | `~/Data` | Default file system path presented in the "Save As" dialog. |
 | **gui:export** | `image_format` | String | `png` | Preferred file format for exporting plots and images. |
-| **gui:export** | `max_time_window_days` | Integer | `30` | Maximum resolved time-range window (in days) allowed for a Historical export when the time preset is not `all`. Guards against multi-GB export runs. |
 | **gui:export** | `cluster_png_colormap` | String | `viridis` | Matplotlib colormap used when rendering per-cluster PNGs alongside the HDF5 export. Parsed into `le_beta_vis.common.Colormap` at runtime — invalid values log a WARNING and fall back to `viridis`. |
 | **gui:export** | `png_render_workers` | Integer | `4` | Number of parallel worker threads for rendering cluster card PNGs during export. Clamped to [2, 16]. Increase on machines with many CPU cores to speed up large exports. |
 | **gui:historical** | `classification_threshold` | Float | `0.75` | Min confidence for positive classification in the Historical Analysis grid and inspector. |
@@ -48,6 +47,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `magnifier_default_factor` | Float | `3.0` | Initial magnification factor when the magnifier tool is activated. |
 | **gui:raw_analysis** | `magnifier_display_size` | Integer | `127` | Fixed side length (in pixels) of the square magnifier overlay. |
 | **gui:raw_analysis** | `magnifier_factor_step` | Float | `0.5` | Increment/decrement step when adjusting magnification via scroll wheel or keyboard. |
+| **gui:raw_analysis** | `magnifier_info_label_font_size` | Float | `1.0` | Multiplier applied to the magnifier info label's font size (0.5–2.0). |
 | **gui:raw_analysis** | `magnifier_max_factor` | Float | `100.0` | Maximum allowed magnification factor for the magnifier tool. |
 | **gui:raw_analysis** | `magnifier_min_factor` | Float | `1.0` | Minimum allowed magnification factor for the magnifier tool. |
 | **gui:raw_analysis** | `magnifier_move_step` | Integer | `1` | Pixel step size when moving the magnifier with arrow keys. |
@@ -63,6 +63,8 @@ This document serves as the authoritative registry for all configuration keys us
 | **eps** | `fits_ipc` | String | `ipc:///tmp/EPCFits.ipc` | ZMQ IPC address for the EPS FITS socket. |
 | **eps** | `command_ipc` | String | `ipc:///tmp/EPCCommand.ipc` | ZMQ IPC address for the EPS command socket. |
 | **eps** | `timeout_ms` | Integer | `5000` | Timeout in milliseconds for ZMQ send/receive operations against the EPS. |
+| **eps** | `retrieval_limit_default` | Integer | `500` | Default `limit` applied to PagedRetrieval cluster queries when the client does not supply one. Should be injected by every paged cluster-retrieval call site (overridable per call). |
+| **eps** | `retrieval_limit_max` | Integer | `2000` | Server-side hard cap for PagedRetrieval cluster queries. Requests with a `limit` <= 0 or > this value are rejected, closing the unbounded-result crash path regardless of client input. |
 | **event_handler** | `zmq_pub_endpoint` | String | `ipc:///tmp/EPCEvents.ipc` | IPC address bound by the EPS publisher and connected to by the frontend `ZMQEventHandlerSource`. |
 | **event_handler** | `default_queue_size` | Integer | `100` | Default per-event-type bounded queue capacity used by `EventDispatchQueue`. |
 | **event_handler** | `default_overflow_policy` | Enum (`drop_oldest`, `drop_newest`, `block`) | `drop_oldest` | Strategy applied when a per-event-type queue fills. |

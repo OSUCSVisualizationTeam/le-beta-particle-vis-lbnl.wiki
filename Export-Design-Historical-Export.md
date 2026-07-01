@@ -13,7 +13,6 @@ The pipeline exports filtered historical clusters to a self-describing HDF5 file
 
 ## Responsibilities
 
-- Gate the Save button: block export when the time preset is `all` or when the resolved window exceeds `gui:export:max_time_window_days`.
 - Snapshot provenance (app version, calibration factors, filter JSON, hostname/user, FITS header attrs) at export start.
 - Spawn a `HistoricalExportService` worker thread, forward progress into `MainWindowStatusViewModel.begin_progress` / `update_progress` / `end_progress`, and register a cancel callback.
 - Toggle `HistoricalFilterBarViewModel.set_export_running(True/False)` so the filter bar locks its inputs and repaints the Save button red as Cancel.
@@ -27,7 +26,7 @@ The pipeline exports filtered historical clusters to a self-describing HDF5 file
 | `ClusterExportService` / `DirectPNGClusterExportService` | Renders one PNG per cluster directly with numpy + Pillow (no matplotlib figure), using absolute HDU coords and a keV colorbar. |
 | `ClusterCardRenderPipeline` | Runs `DirectPNGClusterExportService` in a `ThreadPoolExecutor` and streams results to a `ZipFile` via a dedicated writer thread. |
 | `HistoricalExportService` | Orchestrates query → FITS hydration → HDF5 → Cluster Card ZIP on a daemon thread; owns the `CancelToken`. |
-| `EventRepository.query_clusters` | Source of clusters matching the `ClusterQueryFilter`. |
+| `EventRepository.fetch_clusters_sync` | Source of clusters matching the `ClusterQueryFilter`; called in a loop, paging at `eps:retrieval_limit_max`, until a short page signals exhaustion. |
 | `PhysicsConversionManager` | Single source of truth for ADU → keV — injected into `H5ExportStorageService`, `HistoricalExportService`, and the renderer context. No caller multiplies by a raw factor. |
 | `Colormap` (`common/Colormap.py`) | Enum passed to the renderer. The VM coerces the config string at read time; unknown values log a WARNING and fall back to `Colormap.VIRIDIS`. |
 | `ClusterMetadataLabels` | Pre-translated labels built by the View via `tr()` and passed down through `ClusterExportContext`. The renderer paints the structured `ClusterExportMetadata` produced by the ABC's `build_metadata` helper; cluster id appears only in the figure title, never repeated in the metadata panel. |
@@ -83,8 +82,10 @@ sequenceDiagram
     EVM->>SVM: add_cancel_callback(token, cancel)
     EVM->>ES: run_async(filter, out_path, provenance, on_progress)
     activate ES
-    ES->>Repo: query_clusters(filter)
-    Repo-->>ES: clusters
+    loop until short page
+        ES->>Repo: fetch_clusters_sync(filter, limit, offset)
+        Repo-->>ES: page of clusters
+    end
     ES->>H5: write(.h5.partial, clusters, provenance, token)
     loop per cluster (optional ZIP)
         ES->>PNG: export(cluster, cluster_cards/<id>.png, colormap)
@@ -112,20 +113,10 @@ sequenceDiagram
 
 | Stage | Key | Progress weight | Work |
 | :--- | :--- | :--- | :--- |
-| `query` | indeterminate | — | `EventRepository.query_clusters` via threading.Event latch |
+| `query` | indeterminate | — | `EventRepository.fetch_clusters_sync` looped across pages until exhausted |
 | `fits` | 0–70% | 0.70 | `ThumbnailLoaderService.request_cluster_data` fan-out; all requests submitted before waiting |
 | `h5` | 70–80% | 0.10 | `H5ExportStorageService.write` → `.h5.partial` then atomic rename |
 | `png` | 80–100% | 0.20 | `ClusterCardRenderPipeline` (ThreadPoolExecutor + ZipFile writer thread) |
-
-## Gating rules
-
-| Condition | Behavior |
-| :--- | :--- |
-| Time preset == `all` | Save disabled; tooltip explains the preset restriction. |
-| Resolved window > `gui:export:max_time_window_days` | Save disabled; tooltip reports the limit. |
-| Otherwise | Save enabled. |
-
-The ViewModel exposes an observable gating-changed callback so the View can refresh the button state and tooltip whenever the filter model changes.
 
 ## Threading model
 
