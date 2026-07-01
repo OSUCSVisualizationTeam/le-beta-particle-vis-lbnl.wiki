@@ -107,6 +107,10 @@ untested hedge for a codepath that already works.
 - `TooltipStyle.BODY`'s HTML-span consumers (`EnergyClusterWidget.py`,
   `VerticalRangeControl.py`) — `QToolTip.showText()` renders literal HTML,
   not a cascaded stylesheet.
-- The remaining ~21-file inline-style migration across Raw Data Analysis,
-  Historical Event Analysis, and Live Mode — tracked in 3 separate GitHub
-  issues rather than done in one PR.
+- The remaining ~21-file inline-style migration across Raw Data Analysis
+  ([#220](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/220)),
+  Historical Event Analysis
+  ([#221](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/221)),
+  and Live Mode
+  ([#222](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/222))
+  — tracked in 3 separate GitHub issues rather than done in one PR.
