@@ -14,6 +14,7 @@ callbacks and marshal updates to the Qt main thread with
 | [Status Bar](<Front-Design-Status-Bar>) | App-wide severity-styled message and multi-token progress surface |
 | [Settings Dialog](<Front-Design-Settings-Dialog>) | Configuration editor with pending-edit lifecycle and text filtering |
 | [About Dialog](<Front-Design-About-Dialog>) | Application metadata dialog |
+| [Theme Manager](<Front-Design-Theme-Manager>) | QSS stylesheet loading, directory layout, and OS light/dark detection |
 | [Live Mode Screensaver](<Front-Design-LiveModeScreensaver>) | Fullscreen animated cluster display |
 
 ### Raw Data Analysis — Navigation & Visualization
