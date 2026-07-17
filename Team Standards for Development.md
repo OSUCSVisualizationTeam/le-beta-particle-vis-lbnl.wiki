@@ -1,4 +1,4 @@
-_Owner: OSU Visualization Team | Last updated: 2026-04-09 | Status: Active_
+_Owner: OSU Visualization Team | Last updated: 2026-07-04 | Status: Active_
 
 # Team Standards for Development
 
@@ -68,6 +68,15 @@ conda run -n mlccd_viz env PYTHONPATH=src pytest tests/test_MagnifierGraphicsIte
 
 These tests document UI behavior and support manual verification of Qt bugs recorded in GitHub issues.
 
+### Live/manual-verification tests
+A separate convention from the Qt UI tests above: files named `tests/test_live_*.py` are gated by a module-level `pytestmark = pytest.mark.skipif(os.environ.get("LBNLVIS_LIVE_TESTS") != "1", ...)` so they never run in normal `uv run pytest` (or CI) unless the env var is set. Unlike the Qt UI tests, these touch real sockets/files/processes rather than just requiring a display — they exist to give a pass/fail signal for platform-specific behavior that can't be safely mocked.
+
+The first example is `test_live_ipc_fallback.py` (issue #204), which verifies the Windows `ipc://` bind failure and the IPC fallback dialog's save round-trip against real config I/O. Run on demand with:
+```bash
+LBNLVIS_LIVE_TESTS=1 uv run pytest tests/test_live_ipc_fallback.py -v
+```
+Any future live/manual-verification test should follow the same one-line gate at the top of a new `tests/test_live_*.py` file.
+
 ### Linting
 CI runs flake8 in two passes — first for fatal errors (syntax, undefined names), then a full style pass at max-line-length 127. Run locally before pushing:
 ```bash
@@ -87,9 +96,14 @@ Triggers on push or PR to `main` and `release/**` branches. Steps:
 2. Set up the `mlccd_viz` conda environment from `environment.yml`
 3. Install OpenGL system libraries required by PySide6 (`libgl1 libegl1`)
 4. Lint with flake8 (fatal errors, then full style)
-5. Run pytest, ignoring the four Qt-dependent files listed above
+5. Run pytest, ignoring the Qt-dependent files listed above plus `test_live_ipc_fallback.py` (belt-and-suspenders — it's already `LBNLVIS_LIVE_TESTS`-gated, see "Live/manual-verification tests" above)
 
 A PR cannot merge if any CI step fails.
+
+> **Pinned dependency:** `environment.yml` pins `libjxl=0.11.2`. conda-forge's `opencv` package links against a specific `libjxl` soname; an unpinned `libjxl` can drift ahead of the currently-indexed `opencv` build and break the `.so` link at import time (`ImportError: libjxl.so.0.11: cannot open shared object file`). If CI fails this way again, check whether conda-forge has since republished an `opencv` build against the newer `libjxl` before bumping the pin.
+
+### Cache invalidation
+The `Cache conda` step keys on `CACHE_NUMBER` plus a hash of `environment.yml`, so editing `environment.yml` already busts the cache on its own. Bump `CACHE_NUMBER` in `python-package-conda.yml` when you need to force a clean solve *without* an `environment.yml` change — e.g. a bad package got cached under the current hash and needs to be evicted.
 
 ### Release builds (`release-build.yml`)
 Triggered by a version tag (`v*`). Builds installers in parallel on three runners:

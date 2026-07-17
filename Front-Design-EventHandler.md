@@ -259,6 +259,10 @@ sequenceDiagram
     end
 ```
 
+## Windows IPC fallback
+
+`ZMQEventHandlerClient.__init__` accepts an optional `bind_key: Optional[str] = None`, threaded through from `attach_to_root_logger(..., bind_key=...)`. When provided on a `bind_or_connect="bind"` client, the key is checked against the Windows IPC fallback dialog's startup-bind registry before the socket binds — see [Front-Design-IPC-Fallback-Dialog](Front-Design-IPC-Fallback-Dialog.md) for why and how.
+
 ## Configuration
 
 All keys live in `src/le_beta_vis/config/defaults.yaml` under the `event_handler:` namespace. See [Configuration-Keys](Configuration-Keys.md) for the authoritative list.
