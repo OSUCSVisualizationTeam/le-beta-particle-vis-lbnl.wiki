@@ -59,6 +59,9 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:window** | `default_width` | Integer | `1024` | Default initial width of the application window. |
 | **gui:window** | `status_bar_clear_timeout_s` | Integer | `5` | Seconds after which a stale status-bar message is automatically cleared. `0` disables auto-clear. Active progress indicators are unaffected. |
 | **pipeline:ingress** | `polling_location` | Directory Path | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data. |
+| **pipeline:ingress** | `stability_poll_interval_ms` | Integer | `500` | Delay between consecutive file-size polls when checking whether a newly-detected file has finished being written before ingestion begins. |
+| **pipeline:ingress** | `stability_max_wait_ms` | Integer | `30000` | Maximum total time to wait for a newly-detected file's size to stop changing. If exceeded, the file is logged and skipped, not processed. |
+| **pipeline:ingress** | `process_file_timeout_seconds` | Integer | `120` | Defense-in-depth timeout for a single process_file() call. Hung native I/O may not be forcibly cancellable; on timeout the file is logged as failed and ingestion moves on. |
 | **eps** | `cluster_ipc` | String | `ipc:///tmp/EPCCluster.ipc` | ZMQ IPC address for the EPS cluster socket. |
 | **eps** | `fits_ipc` | String | `ipc:///tmp/EPCFits.ipc` | ZMQ IPC address for the EPS FITS socket. |
 | **eps** | `command_ipc` | String | `ipc:///tmp/EPCCommand.ipc` | ZMQ IPC address for the EPS command socket. |
