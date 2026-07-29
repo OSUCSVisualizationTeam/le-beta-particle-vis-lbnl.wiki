@@ -31,6 +31,7 @@ frontend/views/raw_data_view/
   _RawDataManipulationToolbar.py   ← zoom/tool toolbar strip
   _RawDataViewStyle.py             ← QSS constants
   _RawClusterLabelingDialog.py     ← export-for-training label + submit dialog
+  _AnnotationDetailDialog.py       ← persistent-annotation click detail + export dialog
 ```
 
 All files prefixed with `_` are package-private — import only from within
@@ -83,6 +84,13 @@ Binds to ViewModel callbacks for active tool (hint label + `clearPointerHover`),
 pointer hover (status bar), ROI changes, cluster selection, and clustering
 state / progress / error. Connects to the inner view's re-emitted
 `boxSelectionCompleted` / `boxSelectClicked` signals to route ROI events.
+
+Also hit-tests hover/click against `RawDataAnnotationsViewModel` — persistent,
+EPS-backed classification annotations for the loaded FITS file — appending
+classification text to the status bar on hover and opening
+`_AnnotationDetailDialog` on click. See
+[Raw Data Persistent Cluster Annotations](Front-Design-Raw-Data-Annotations)
+for the full flow.
 
 Emits `roiSelected(top, left, bottom, right)` when a Shift+drag box selection
 completes so the orchestrator can instruct the right sidebar to focus the ROI
@@ -305,6 +313,7 @@ the file.
 ## Related Pages
 
 - [Main Window](Front-Design-Main-Window) — owns and constructs the View
+- [Raw Data Persistent Cluster Annotations](Front-Design-Raw-Data-Annotations) — EPS-backed annotation overlays, hover/click, detail dialog
 - [Mosaic View](Front-Design-Mosaic-View) — HDU strip
 - [Box Select Tool](Front-Design-Box-Select-Tool) — ROI drawing + click-to-dismiss
 - [Magnifier Tool](Front-Design-Magnifier-Tool) — pixel inspector overlay

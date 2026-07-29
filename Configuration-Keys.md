@@ -33,6 +33,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:mosaic** | `height` | Integer | `130` | Fixed height (in pixels) of the Mosaic View container strip. |
 | **gui:mosaic** | `scaling_function` | Enum (Str) | `log` | Transfer function used to render thumbnails. Values: `linear`, `log`, `sqrt`. |
 | **gui:mosaic** | `thumbnail_height` | Integer | `100` | Height (in pixels) of the individual thumbnail images inside the strip. Width is calculated dynamically. |
+| **gui:raw_analysis** | `annotation_classification_threshold` | Float | `0.5` | Minimum confidence (across cnn, nrg, and bdt scores) for a persistent cluster annotation to be considered classified, used to gate `show_low_confidence_annotations`. |
 | **gui:raw_analysis** | `auto_range_on_load` | Boolean | `false` | When true, automatically set the visualization range to the full data extent each time a new HDU is rendered. |
 | **gui:raw_analysis** | `box_select_border_width` | Integer | `2` | Border width (in pixels) for the box selection ROI rectangle. |
 | **gui:raw_analysis** | `box_select_color` | String | `#00BFFF` | CSS color for the box selection ROI rectangle border and fill. |
@@ -51,6 +52,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `magnifier_max_factor` | Float | `100.0` | Maximum allowed magnification factor for the magnifier tool. |
 | **gui:raw_analysis** | `magnifier_min_factor` | Float | `1.0` | Minimum allowed magnification factor for the magnifier tool. |
 | **gui:raw_analysis** | `magnifier_move_step` | Integer | `1` | Pixel step size when moving the magnifier with arrow keys. |
+| **gui:raw_analysis** | `show_low_confidence_annotations` | Boolean | `true` | Show persistent cluster annotation overlays for clusters whose best classification score is below `annotation_classification_threshold`. When false, those low-confidence/unclassified annotations are hidden. |
 | **gui:raw_analysis** | `show_tool_hints` | Boolean | `true` | Show inline usage hints on interactive tools (e.g., magnifier keyboard shortcuts). |
 | **gui:raw_analysis** | `vis_range_max` | Float | `20.0` | Upper bound (in keV) for visualization thresholding. Values above this are clipped or normalized. |
 | **gui:raw_analysis** | `vis_range_min` | Float | `0.0` | Lower bound (in keV) for visualization thresholding. Values below this are clipped. |

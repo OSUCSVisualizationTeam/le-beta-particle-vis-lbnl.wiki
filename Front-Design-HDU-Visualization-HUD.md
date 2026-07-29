@@ -117,6 +117,49 @@ On every viewport change `_onViewportChanged` calls `_reprojectAnnotationOverlay
 so overlays track correctly across zoom and pan without any intervention from the
 caller.
 
+### Combining persistent and selection overlay sources
+
+Two independent producers feed the same HUD annotation list:
+
+- **Selection overlays** — in-session cluster-selection highlighting
+  (issue #152), built from `ClusterAnalysisViewModel.selectedClusters`.
+  Cleared whenever the file or active HDU changes.
+- **Persistent overlays** — EPS-backed classification annotations for
+  every cluster already ingested for the loaded FITS file/HDU (issue #69,
+  see `wiki/Front-Design-Raw-Data-Annotations.md`), sourced from
+  `RawDataAnnotationsViewModel.visibleAnnotations`. These refresh
+  independently and asynchronously on the same file/HDU-change events.
+
+`_CenterImageAreaView` keeps these as two separate instance lists,
+`_persistentOverlays` and `_selectionOverlays`, and routes both through a
+single `_pushAnnotationOverlays()` helper — the sole caller of
+`hud.setAnnotationOverlays(...)`:
+
+```mermaid
+sequenceDiagram
+    participant CAVM as ClusterAnalysisViewModel
+    participant AVM as RawDataAnnotationsViewModel
+    participant CIAV as _CenterImageAreaView
+    participant HUD as HDUVisualizationHUDWidget
+
+    CAVM-->>CIAV: selected_cluster_changed
+    CIAV->>CIAV: _updateClusterAnnotationOverlay()
+    CIAV->>CIAV: _selectionOverlays = [...]
+    CIAV->>CIAV: _pushAnnotationOverlays()
+
+    AVM-->>CIAV: annotations_changed
+    CIAV->>CIAV: _updatePersistentAnnotationOverlay()
+    CIAV->>CIAV: _persistentOverlays = [...]
+    CIAV->>CIAV: _pushAnnotationOverlays()
+
+    CIAV->>HUD: setAnnotationOverlays(_persistentOverlays + _selectionOverlays)
+```
+
+The file/HDU-change handler (`_clearClusterAnnotationOverlay`) resets only
+`_selectionOverlays` — persistent overlays are never cleared by it, since
+`RawDataAnnotationsViewModel` owns its own refresh lifecycle for the same
+events. This keeps the two sources from stomping on each other.
+
 ## Zoom-invariance rules
 
 - HUD items set pens and fonts in widget pixels; they never apply the
