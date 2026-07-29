@@ -18,6 +18,10 @@ The pipeline exports filtered historical clusters to a self-describing HDF5 file
 - Toggle `HistoricalFilterBarViewModel.set_export_running(True/False)` so the filter bar locks its inputs and repaints the Save button red as Cancel.
 - Delete the partial `.h5` plus the `images/` side directory if the user cancels.
 
+## Save button gating
+
+`HistoricalExportViewModel.gating_reason()` disables Save whenever the current filtered result count is 0 or 1 — exporting a single cluster (or nothing) isn't a meaningful "Save" action. `HistoricalView._updateEvents()` calls `set_result_count(len(events))` then re-checks gating on every events-changed callback, so the button tracks the live filter result count rather than the time preset/window (removed once paged retrieval made unbounded exports safe — see Pipeline stages below).
+
 ## Collaborators
 
 | Collaborator | Role |
