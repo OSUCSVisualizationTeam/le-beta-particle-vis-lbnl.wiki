@@ -1,4 +1,4 @@
-_Owner: OSU Visualization Team | Last updated: 2026-01-09 | Status: Draft_
+_Owner: OSU Visualization Team | Last updated: 2026-08-03 | Status: Draft_
 
 # API Spec
 
@@ -90,6 +90,13 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
         "cluster_id": int, 
         "classification": string}
 
+       Bulk storage of Clusters (issue #140 — flushed as one batch from a
+       client-side ClusterStorageBuffer in FileProcessing; one ZMQ
+       round-trip and one SQL transaction for the whole batch instead of
+       one per cluster):
+       {"Action": "BulkStorage",
+        "clusters": list[{same shape as a single-cluster Storage request}]}
+
 - **Response**
     Storage of Cluster:
     {"result": "success", "cluster_id": int}
@@ -102,6 +109,19 @@ Internal ZMQ endpoints for cluster and fits file storage and retrieval.
     Classification of Cluster:
     {"result": "success", "updated": int}
     {"result": "failure", "error": str}
+
+    Bulk storage of Clusters:
+    {"result": "success", "cluster_ids": list[int], "error": None}
+    {"result": "partial", "cluster_ids": list[int|None], "error": str}
+    {"result": "failure", "cluster_ids": list[None]|None, "error": str}
+
+    The bulk INSERT bypasses the insert_cluster stored procedure entirely.
+    "partial"/"failure" mean the fast multi-row INSERT failed and EPS fell
+    back to inserting each cluster individually (still bypassing the
+    stored procedure, reusing the bulk path's own column-driven SQL) —
+    "partial" is a mix of recovered and lost rows, "failure" is all lost.
+    cluster_ids always stays positionally aligned with the request's
+    clusters list, regardless of result.
 
 ### fits_socket - `ipc:///tmp/EPCFits.ipc`
 - **Purpose:** Takes an input .fits JSON from the file_processing or frontend and stores it in the database.

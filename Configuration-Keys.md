@@ -70,6 +70,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **eps** | `timeout_ms` | Integer | `5000` | Timeout in milliseconds for ZMQ send/receive operations against the EPS. |
 | **eps** | `retrieval_limit_default` | Integer | `500` | Default `limit` applied to PagedRetrieval cluster queries when the client does not supply one. Should be injected by every paged cluster-retrieval call site (overridable per call). |
 | **eps** | `retrieval_limit_max` | Integer | `2000` | Server-side hard cap for PagedRetrieval cluster queries. Requests with a `limit` <= 0 or > this value are rejected, closing the unbounded-result crash path regardless of client input. |
+| **eps** | `cluster_storage_buffer_size` | Integer | `32` | Number of Cluster objects the client-side ClusterStorageBuffer accumulates in FileProcessing before flushing them to the EPS BulkStorage action in a single ZMQ round-trip / multi-row INSERT. Bounded to [16, 2000] via ConfigurationService.get_int. |
 | **event_handler** | `zmq_pub_endpoint` | String | `ipc:///tmp/EPCEvents.ipc` | IPC address bound by the EPS publisher and connected to by the frontend `ZMQEventHandlerSource`. |
 | **event_handler** | `default_queue_size` | Integer | `100` | Default per-event-type bounded queue capacity used by `EventDispatchQueue`. |
 | **event_handler** | `default_overflow_policy` | Enum (`drop_oldest`, `drop_newest`, `block`) | `drop_oldest` | Strategy applied when a per-event-type queue fills. |
