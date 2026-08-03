@@ -17,28 +17,28 @@ cd le-beta-particle-vis-lbnl
 
 ## Run locally (Desktop GUI)
 
-### 1. Create the conda environment
+### 1. Create the UV environment
 
 ```bash
-conda env create -f environment.yml   # creates the "mlccd_viz" environment
-conda activate mlccd_viz
+uv sync                                        # install dependencies (Python 3.10 pinned in .python-version)
 ```
 
 ### 2. Launch the application
 
 ```bash
-python run_app.py
+uv run lbnlvis
 ```
 
 ### 3. Run tests & linting (mirrors CI)
 
 ```bash
 # Lint — fatal errors first, then all warnings
-flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=archive
-flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --exclude=archive
+uv run flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=archive,.venv,.packaging-venv
+uv run flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --exclude=archive,.venv,.packaging-venv
 
 # Unit tests
-PYTHONPATH=src pytest tests/
+uv sync --extra dev
+QT_QPA_PLATFORM=offscreen uv run pytest tests
 ```
 
 ### Database Setup
@@ -50,17 +50,6 @@ DB_ROOT_PASSWORD=PasswordOfYourChoice
 Now with Docker installed, under the database-docker directory to launch the local MySQL server:
 ```bash
 docker-compose up -d
-```
-
-### Alternative: UV environment
-
-If you prefer [uv](https://docs.astral.sh/uv/) over conda:
-
-```bash
-uv sync                                        # install dependencies (Python 3.10 pinned in .python-version)
-uv run lbnlvis                                 # launch the app
-uv sync --extra dev                            # install dev dependencies
-QT_QPA_PLATFORM=offscreen uv run pytest tests  # run tests headless
 ```
 
 ### Database on macOS (Docker Desktop)
@@ -96,7 +85,7 @@ The project includes a ready-to-use Docker Compose setup under `database-docker/
 
 ### Building release packages
 
-Release builds use a UV virtual environment (not conda) to avoid opencv
+Release builds use a UV virtual environment to avoid opencv
 bundling issues with PyInstaller:
 
 ```bash
@@ -116,7 +105,6 @@ The build script creates a `.packaging-venv` with the required tools
 ```
 le-beta-particle-vis-lbnl/
 ├── run_app.py                  # Application entry point
-├── environment.yml             # Conda environment definition (mlccd_viz)
 │
 ├── src/le_beta_vis/
 │   ├── common/                 # Shared models, services & utilities (re-exported via __init__.py)

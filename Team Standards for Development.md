@@ -26,11 +26,7 @@ CI runs on Ubuntu without a display server. Any test that instantiates `QApplica
 
 ### Running tests
 ```bash
-# With UV (preferred)
 uv run pytest
-
-# With conda
-conda run -n mlccd_viz env PYTHONPATH=src pytest tests/
 ```
 
 ### ViewModel testing pattern
@@ -63,7 +59,7 @@ Eight test files require a display server and are explicitly `--ignore`d in CI:
 
 Each carries a header comment noting the exclusion. To run them locally (requires a display or Xvfb):
 ```bash
-conda run -n mlccd_viz env PYTHONPATH=src pytest tests/test_MagnifierGraphicsItem.py
+uv run pytest tests/test_MagnifierGraphicsItem.py
 ```
 
 These tests document UI behavior and support manual verification of Qt bugs recorded in GitHub issues.
@@ -90,20 +86,20 @@ LBNL stakeholders validate scientific accuracy against known detector data. Coor
 
 ## CI/CD & Deployment
 
-### CI pipeline (`python-package-conda.yml`)
+### CI pipeline (`python-package-uv.yml`)
 Triggers on push or PR to `main` and `release/**` branches. Steps:
 1. Start MySQL, create the `lbnlfits` database, and apply the schema from `src/le_beta_vis/backend/eventPersistence.sql`
-2. Set up the `mlccd_viz` conda environment from `environment.yml`
+2. Install UV and run `uv sync --extra dev` to install the project's dependencies (including dev tools: flake8, flake8-pyproject, pytest, coverage, autopep8, docformatter, pre-commit)
 3. Install OpenGL system libraries required by PySide6 (`libgl1 libegl1`)
 4. Lint with flake8 (fatal errors, then full style)
 5. Run pytest, ignoring the Qt-dependent files listed above plus `test_live_ipc_fallback.py` (belt-and-suspenders — it's already `LBNLVIS_LIVE_TESTS`-gated, see "Live/manual-verification tests" above)
 
 A PR cannot merge if any CI step fails.
 
-> **Pinned dependency:** `environment.yml` pins `libjxl=0.11.2`. conda-forge's `opencv` package links against a specific `libjxl` soname; an unpinned `libjxl` can drift ahead of the currently-indexed `opencv` build and break the `.so` link at import time (`ImportError: libjxl.so.0.11: cannot open shared object file`). If CI fails this way again, check whether conda-forge has since republished an `opencv` build against the newer `libjxl` before bumping the pin.
+> **Historical note:** CI previously used conda's `opencv` package (conda-forge), which links against a specific `libjxl` soname and broke at runtime when an unpinned `libjxl` drifted ahead of the indexed `opencv` build (`ImportError: libjxl.so.0.11: cannot open shared object file`; fixed at the time by pinning `libjxl=0.11.2` in `environment.yml`). This class of failure does not apply to the PyPI `opencv-python` wheel UV installs — it bundles its own dependencies. No pin is needed or present in `pyproject.toml`.
 
 ### Cache invalidation
-The `Cache conda` step keys on `CACHE_NUMBER` plus a hash of `environment.yml`, so editing `environment.yml` already busts the cache on its own. Bump `CACHE_NUMBER` in `python-package-conda.yml` when you need to force a clean solve *without* an `environment.yml` change — e.g. a bad package got cached under the current hash and needs to be evicted.
+CI caches UV's package cache via `astral-sh/setup-uv@v4`'s `enable-cache: true`, keyed on a hash of `uv.lock`. Editing `pyproject.toml`/`uv.lock` (via `uv lock`) busts the cache automatically — there is no manual cache-number to bump.
 
 ### Release builds (`release-build.yml`)
 Triggered by a version tag (`v*`). Builds installers in parallel on three runners:
@@ -114,9 +110,9 @@ Triggered by a version tag (`v*`). Builds installers in parallel on three runner
 | macOS | macos-14 (Apple Silicon) | `LBNLVis-macOS-*.dmg` |
 | Windows | windows-latest | `LBNLVis-Windows-*-Setup.exe` |
 
-Build command: `python packaging/build.py --platform <platform>` (uses UV, not conda). After all three builds succeed, a GitHub Release is created automatically with the artifacts attached.
+Build command: `python packaging/build.py --platform <platform>` (uses a UV virtual environment). After all three builds succeed, a GitHub Release is created automatically with the artifacts attached.
 
-> **Important:** Always use UV for release builds. The conda `opencv` package embeds hardcoded library paths that break PyInstaller bundling. The UV environment uses the PyPI `opencv-python` package, which works correctly.
+> **Historical rationale:** Release builds settled on UV early because conda's `opencv` package embeds hardcoded library paths that break PyInstaller bundling. The UV environment uses the PyPI `opencv-python` package, which works correctly. Conda is no longer used anywhere in this repo.
 
 ### Release PR changelog (`update-release-pr.yml`)
 When a PR is merged into a `release/**` branch, this workflow appends the merged PR's title and description summary to the release PR body under a `## Merged Changes` section. Release notes stay current without manual effort.
