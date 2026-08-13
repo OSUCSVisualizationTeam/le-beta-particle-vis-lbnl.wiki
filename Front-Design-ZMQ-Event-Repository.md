@@ -106,7 +106,9 @@ The EPS response has gaps compared to the frontend `Cluster` model. The reposito
 ## Synchronous vs asynchronous access
 
 All repository methods expose an asynchronous callback/on-error shape
-that posts the work to a daemon thread. Several operations also expose
+that posts the work to a daemon thread. `callback`/`on_error` themselves
+fire from that daemon thread, not the Qt main thread — see "Dispatcher:
+cross-thread callback marshal" below. Several operations also expose
 synchronous siblings for callers already running on a dedicated worker thread:
 
 | Sync method | Caller | Socket |
@@ -125,6 +127,52 @@ unavailable, async methods invoke `callback([])` (no `on_error`) so
 the UI renders an empty state rather than surfacing an error toast.
 `update_classification` is the exception — it calls `on_error`
 because there is no sensible "no-op success" for a write.
+
+## Dispatcher: cross-thread callback marshal
+
+`ZMQBasedEventRepository._run_async` runs `function()` on a plain
+`threading.Thread`, then hands the result to `callback`/`on_error` — but
+those calls are routed through an injectable `Dispatcher`
+(`Callable[[Callable[[], None]], None]`, defined in `EventRepository.py`)
+rather than invoked directly. The constructor defaults `dispatcher` to
+`lambda fn: fn()` (inline call — used by tests and headless consumers, and
+matches pre-existing behavior for `MockEventRepository`/`NoOpEventRepository`).
+
+`MainViewModel` supplies the real Qt-seam dispatcher: a `Signal(object)`
+connected `Qt.AutoConnection` to a slot that runs the callable. Per the
+project's cross-thread callback convention, `Signal.emit()` always queues
+correctly regardless of thread affinity — unlike `QTimer.singleShot`, which
+requires a running Qt event loop on the *calling* thread and would silently
+never fire when invoked from `_run_async`'s worker thread.
+
+Post-condition: every `EventRepository` callback/`on_error` invocation lands
+on the Qt main thread by construction, not by convention. This closes the
+gap that made `HistoricalViewModel`'s `RLock` load-bearing on every observer
+correctly wrapping its own callback registration in
+`QMetaObject.invokeMethod(..., Qt.AutoConnection)` (issue #181).
+
+```mermaid
+sequenceDiagram
+    participant Worker as ZMQ worker thread
+    participant Repo as ZMQBasedEventRepository
+    participant MVM as MainViewModel (Qt main thread)
+    participant HVM as HistoricalViewModel
+
+    HVM->>Repo: fetch_clusters(..., callback, on_error)
+    Repo->>Worker: threading.Thread(async_wrapper).start()
+    Worker->>Worker: result = function()
+    Worker->>MVM: dispatch(lambda: callback(result))
+    Note over Worker,MVM: Signal(object).emit() — Qt.AutoConnection queues<br/>onto MainViewModel's thread regardless of caller
+    MVM->>MVM: _runDispatched(fn) on Qt main thread
+    MVM->>HVM: callback(result)
+    HVM->>HVM: _notify_events_changed() / _notify_selected_event_changed()
+```
+
+Live/manual verification: `tests/test_live_eventrepository_dispatcher.py`
+drives this exact wiring (a standalone `Signal`/`Qt.AutoConnection`
+dispatcher mirroring `MainViewModel`'s) against a real `QCoreApplication`
+event loop and asserts the callback's thread identity. See "Live/manual-verification
+tests" in `Team Standards for Development.md`.
 
 ## Error Handling
 

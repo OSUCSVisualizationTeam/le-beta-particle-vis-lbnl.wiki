@@ -71,6 +71,12 @@ The first example is `test_live_ipc_fallback.py` (issue #204), which verifies th
 ```bash
 LBNLVIS_LIVE_TESTS=1 uv run pytest tests/test_live_ipc_fallback.py -v
 ```
+
+A second example is `test_live_eventrepository_dispatcher.py` (issue #181), which spins up a real `QCoreApplication` event loop (no display server needed — no widgets involved) and asserts that a `ZMQBasedEventRepository` callback routed through a `Signal`/`Qt.AutoConnection` dispatcher actually executes on the Qt main thread, not the ZMQ worker thread that produced it. Unit tests can only prove the dispatcher is *called*; this proves the thread marshal itself. Run on demand with:
+```bash
+LBNLVIS_LIVE_TESTS=1 uv run pytest tests/test_live_eventrepository_dispatcher.py -v
+```
+
 Any future live/manual-verification test should follow the same one-line gate at the top of a new `tests/test_live_*.py` file.
 
 ### Linting
@@ -92,7 +98,7 @@ Triggers on push or PR to `main` and `release/**` branches. Steps:
 2. Install UV and run `uv sync --extra dev` to install the project's dependencies (including dev tools: flake8, flake8-pyproject, pytest, coverage, autopep8, docformatter, pre-commit)
 3. Install OpenGL system libraries required by PySide6 (`libgl1 libegl1`)
 4. Lint with flake8 (fatal errors, then full style)
-5. Run pytest, ignoring the Qt-dependent files listed above plus `test_live_ipc_fallback.py` (belt-and-suspenders — it's already `LBNLVIS_LIVE_TESTS`-gated, see "Live/manual-verification tests" above)
+5. Run pytest, ignoring the Qt-dependent files listed above plus `test_live_ipc_fallback.py` and `test_live_eventrepository_dispatcher.py` (belt-and-suspenders — both are already `LBNLVIS_LIVE_TESTS`-gated, see "Live/manual-verification tests" above)
 
 A PR cannot merge if any CI step fails.
 
