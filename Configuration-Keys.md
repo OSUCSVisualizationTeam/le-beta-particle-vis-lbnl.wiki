@@ -57,13 +57,16 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `vis_range_max` | Float | `20.0` | Upper bound (in keV) for visualization thresholding. Values above this are clipped or normalized. |
 | **gui:raw_analysis** | `vis_range_min` | Float | `0.0` | Lower bound (in keV) for visualization thresholding. Values below this are clipped. |
 | **gui:raw_analysis** | `zoom_step_factor` | Float | `1.2` | Factor to multiply/divide scale by when zooming in or out. |
+| **gui:startup** | `poll_interval_ms` | Integer | `150` | How often the splash screen polls `StartupReadinessViewModel` for an updated readiness snapshot and status message. |
+| **gui:startup** | `ready_timeout_ms` | Integer | `12000` | Maximum time the splash screen waits for EPS startup-readiness signals (sockets bound, database connected) before proceeding to show MainWindow in a degraded state with a warning status message. |
 | **gui:window** | `default_height` | Integer | `700` | Default initial height of the application window. |
 | **gui:window** | `default_width` | Integer | `1024` | Default initial width of the application window. |
 | **gui:window** | `status_bar_clear_timeout_s` | Integer | `5` | Seconds after which a stale status-bar message is automatically cleared. `0` disables auto-clear. Active progress indicators are unaffected. |
-| **pipeline:ingress** | `polling_location` | Directory Path | `~/Google\ Drive\/My\ Drive/FITS` | File path on local system to poll for new FITS data. |
+| **pipeline:ingress** | `polling_location` | Directory Path | `~/fits-data` | File path on local system to poll for new FITS data. `~` is expanded via `os.path.expanduser()` at the call site (`InitializePolling.py`). Deliberately not a guessed Google Drive path — its real mount location varies by OS and sync mode. Set the real path per machine. |
 | **pipeline:ingress** | `stability_poll_interval_ms` | Integer | `500` | Delay between consecutive file-size polls when checking whether a newly-detected file has finished being written before ingestion begins. |
 | **pipeline:ingress** | `stability_max_wait_ms` | Integer | `30000` | Maximum total time to wait for a newly-detected file's size to stop changing. If exceeded, the file is logged and skipped, not processed. |
 | **pipeline:ingress** | `process_file_timeout_seconds` | Integer | `120` | Defense-in-depth timeout for a single process_file() call. Hung native I/O may not be forcibly cancellable; on timeout the file is logged as failed and ingestion moves on. |
+| **pipeline:ingress** | `max_concurrent_files` | Integer | `4` | Maximum number of FITS files processed concurrently by the ingestion thread pool. Speeds up client-side FITS I/O and clustering; does not proportionally increase EPS throughput since EPS is single-threaded. Clamped to [1, 16]. |
 | **eps** | `cluster_ipc` | String | `ipc:///tmp/EPCCluster.ipc` | ZMQ IPC address for the EPS cluster socket. |
 | **eps** | `fits_ipc` | String | `ipc:///tmp/EPCFits.ipc` | ZMQ IPC address for the EPS FITS socket. |
 | **eps** | `command_ipc` | String | `ipc:///tmp/EPCCommand.ipc` | ZMQ IPC address for the EPS command socket. |
@@ -71,6 +74,11 @@ This document serves as the authoritative registry for all configuration keys us
 | **eps** | `retrieval_limit_default` | Integer | `500` | Default `limit` applied to PagedRetrieval cluster queries when the client does not supply one. Should be injected by every paged cluster-retrieval call site (overridable per call). |
 | **eps** | `retrieval_limit_max` | Integer | `2000` | Server-side hard cap for PagedRetrieval cluster queries. Requests with a `limit` <= 0 or > this value are rejected, closing the unbounded-result crash path regardless of client input. |
 | **eps** | `cluster_storage_buffer_size` | Integer | `32` | Number of Cluster objects the client-side ClusterStorageBuffer accumulates in FileProcessing before flushing them to the EPS BulkStorage action in a single ZMQ round-trip / multi-row INSERT. Bounded to [16, 2000] via ConfigurationService.get_int. |
+| **eps** | `status_pub_endpoint` | String | `ipc:///tmp/EPCStatus.ipc` | ZMQ IPC address for the EPS startup-readiness status PUB/SUB bus. Dedicated to `eps.startup.status` envelopes (`EPSStartupSignals`) — kept separate from `event_handler:zmq_pub_endpoint` (logs) so a future distributed-EPS deployment can route status traffic independently of log traffic. |
+| **eps** | `db_connect_retry_max_attempts` | Integer | `20` | Maximum number of MySQL connection attempts EPS makes at startup before giving up and serving anyway with `self.conn = None` (existing per-request reconnect-on-demand still applies). |
+| **eps** | `db_connect_retry_backoff_ms` | Integer | `500` | Delay between consecutive MySQL connection attempts during EPS startup. |
+| **eps** | `startup_status_broadcast_interval_ms` | Integer | `250` | How often EPS re-publishes its startup-readiness status envelope during `startup_status_broadcast_window_ms`, mitigating the ZMQ pub/sub "slow joiner" race for a frontend subscriber that connects after the first publish. |
+| **eps** | `startup_status_broadcast_window_ms` | Integer | `3000` | Duration after EPS startup during which the startup-readiness status envelope is periodically re-broadcast. The heartbeat stops once this window elapses. |
 | **event_handler** | `zmq_pub_endpoint` | String | `ipc:///tmp/EPCEvents.ipc` | IPC address bound by the EPS publisher and connected to by the frontend `ZMQEventHandlerSource`. |
 | **event_handler** | `default_queue_size` | Integer | `100` | Default per-event-type bounded queue capacity used by `EventDispatchQueue`. |
 | **event_handler** | `default_overflow_policy` | Enum (`drop_oldest`, `drop_newest`, `block`) | `drop_oldest` | Strategy applied when a per-event-type queue fills. |
