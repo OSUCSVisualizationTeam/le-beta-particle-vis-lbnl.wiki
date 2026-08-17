@@ -1,20 +1,20 @@
 # Windows IPC Fallback Dialog
 
-Startup gate that offers a `tcp://` fallback for the four `ipc://` sockets bound at application launch, when `ipc://` is detected as unusable on this machine (Windows). See [issue #204](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/204).
+Startup gate that offers a `tcp://` fallback for the five `ipc://` sockets bound at application launch, when `ipc://` is detected as unusable on this machine (Windows). See [issue #204](https://github.com/OSUCSVisualizationTeam/le-beta-particle-vis-lbnl/issues/204).
 
 ## Why it exists
 
 `pyzmq` on Windows cannot bind `ipc://` endpoints — the bind raises `zmq.ZMQError: Protocol not supported (addr='ipc:///tmp/EPCEvents.ipc')` regardless of path, across many recent PyPI wheel versions (see `zeromq/pyzmq` issues #1462 and #1959). Before this feature, this crashed the app immediately on launch (`event_handler:zmq_pub_endpoint`, bound eagerly in `EPSRunner.__init__`) while the three EPS data sockets (`eps:fits_ipc`, `eps:cluster_ipc`, `eps:command_ipc`) failed silently — `EPSRunner.run()`'s broad `except Exception` logged the failure but left the app looking "up" with a dead backend.
 
-Since a path fix is not reliable on Windows `pyzmq` builds, the durable fix is a one-time TCP fallback: probe at launch, and if `ipc://` is unusable, let the user redirect all four endpoints to `tcp://host:port` before the app proceeds any further.
+Since a path fix is not reliable on Windows `pyzmq` builds, the durable fix is a one-time TCP fallback: probe at launch, and if `ipc://` is unusable, let the user redirect all five endpoints to `tcp://host:port` before the app proceeds any further.
 
 ## Components
 
 | Class / function | File | Purpose |
 |---|---|---|
-| `STARTUP_IPC_BIND_KEYS`, `assert_ipc_bind_key_registered`, `bind_tracked_ipc_socket` | `common/StartupIPCBindRegistry.py` | Registry of the four config keys bound as `ipc://` at startup; a guarded `.bind()` wrapper that raises if a key isn't registered |
+| `STARTUP_IPC_BIND_KEYS`, `assert_ipc_bind_key_registered`, `bind_tracked_ipc_socket` | `common/StartupIPCBindRegistry.py` | Registry of the five config keys bound as `ipc://` at startup; a guarded `.bind()` wrapper that raises if a key isn't registered |
 | `is_ipc_bind_supported`, `any_startup_key_uses_ipc_scheme`, `should_show_ipc_fallback_dialog`, `find_free_tcp_ports` | `common/IPCFallbackSupport.py` | The launch-time probe and the single entry point `app.py` calls |
-| `IPCFallbackViewModel`, `IPCFallbackEndpointRow` | `frontend/viewmodels/IPCFallbackViewModel.py` | Pure-Python ViewModel: 4 editable host/port rows, all-or-nothing save |
+| `IPCFallbackViewModel`, `IPCFallbackEndpointRow` | `frontend/viewmodels/IPCFallbackViewModel.py` | Pure-Python ViewModel: 5 editable host/port rows, all-or-nothing save |
 | `IPCFallbackDialogView` | `frontend/widgets/IPCFallbackDialogView.py` | Non-dismissible dialog (no close button, Escape ignored); Save / Quit |
 
 ### Adding a new startup `ipc://` bind? Do this
@@ -24,6 +24,10 @@ Since a path fix is not reliable on Windows `pyzmq` builds, the durable fix is a
 3. Add the key to `_ENDPOINT_LABELS` in `IPCFallbackViewModel.py` — a module-level assert already checks this list stays in sync with `STARTUP_IPC_BIND_KEYS`, so a mismatch fails fast in tests.
 
 Skipping step 1 makes the bind raise `RuntimeError` immediately (visible in dev/tests). Skipping step 3 would silently reintroduce partial Windows breakage for the new socket — the assert in `IPCFallbackViewModel.py` is the guard against that.
+
+**Step 4 — resolve the new key's default explicitly wherever it's read.** Any call site that reads a `STARTUP_IPC_BIND_KEYS` value must pass an explicit default to `config.get(key, default)` — never call it bare. `YAMLBackedConfigurationService.get()` returns `None` on a cache miss with no fallback to `defaults.yaml` unless a default is supplied, and a returning user's on-disk config predating the new key has no entry for it. A bare `config.get(key)` then silently returns `None`, which `any_startup_key_uses_ipc_scheme()` cannot distinguish from an explicitly-cleared value — this defeated Windows fallback-dialog detection entirely until fixed in commit `5f45921` ("fix: detect newly-added ipc:// bind keys missing from an existing config"). When no fixed constant is available at the call site, resolve the default via `config.get_metadata()[key]["default"]` first (`get_metadata()` always reflects the full bundled `defaults.yaml` schema regardless of what's persisted to disk) — see `any_startup_key_uses_ipc_scheme()` in `IPCFallbackSupport.py` for the reference implementation, and `tests/test_IPCFallbackSupport.py::test_true_when_key_absent_from_existing_config` / `::test_true_when_windows_and_new_key_absent_from_existing_config` for the regression coverage.
+
+`StartupIPCBindRegistry.bind_tracked_ipc_socket()` itself still has this gap (`config.get(key)`, no default) — not yet triggered because its three current keys all predate any deployed config, but a future key routed through it instead of the `EPSStartupSignals`-style construction would reproduce the same class of bug. Flagged, not yet fixed.
 
 ## Logging: console-only, not the event bus
 
@@ -47,15 +51,15 @@ sequenceDiagram
         Probe->>Probe: is_ipc_bind_supported() — real throwaway bind
         Probe-->>App: True (dialog needed)
         App->>VM: IPCFallbackViewModel(config)
-        VM->>Probe: find_free_tcp_ports(4)
-        VM->>VM: build 4 rows: 127.0.0.1 + free port
+        VM->>Probe: find_free_tcp_ports(5)
+        VM->>VM: build 5 rows: 127.0.0.1 + free port
         App->>Dialog: IPCFallbackDialogView(vm)
         Dialog->>Dialog: exec()
         alt user clicks Save
             Dialog->>VM: save()
-            VM->>VM: validate all 4 rows
+            VM->>VM: validate all 5 rows
             alt valid
-                VM->>Config: set(key, "tcp://host:port") x4
+                VM->>Config: set(key, "tcp://host:port") x5
                 Dialog->>Dialog: QMessageBox.information("Exit" only)
                 Dialog->>Dialog: accept()
             else invalid
@@ -76,8 +80,8 @@ sequenceDiagram
 ## Design notes
 
 - **Probe endpoint is a placeholder** (`ipc://le_beta_vis_probe.ipc`) — the Windows failure is protocol-level, not path-level, so no real filesystem path is needed to detect it.
-- **All-or-nothing save**: `IPCFallbackViewModel.save()` validates all four rows before persisting any of them, so a partially-valid save can never leave the four endpoints in a mixed `ipc://`/`tcp://` state.
-- **Unconditional `sys.exit(0)`** after the dialog closes, regardless of Save or Quit — the four config values are only read once at construction time further down the call chain, so this run never proceeds into `ServicesManager()`; a relaunch re-reads the persisted YAML fresh.
+- **All-or-nothing save**: `IPCFallbackViewModel.save()` validates all five rows before persisting any of them, so a partially-valid save can never leave the five endpoints in a mixed `ipc://`/`tcp://` state.
+- **Unconditional `sys.exit(0)`** after the dialog closes, regardless of Save or Quit — the five config values are only read once at construction time further down the call chain, so this run never proceeds into `ServicesManager()`; a relaunch re-reads the persisted YAML fresh.
 - **No result page inside the dialog** — outcomes surface via `QMessageBox.information`/`.critical`/`.warning` only, per the project convention against `QStackedWidget` result pages.
 - **Quit button uses `styleRole="secondary"`, not `"destructive"`** — the dark-red destructive style is reserved for data-loss actions (e.g. Restore Defaults); declining the fallback isn't a data-loss action.
 

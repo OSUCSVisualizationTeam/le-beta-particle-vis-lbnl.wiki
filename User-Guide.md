@@ -127,7 +127,7 @@ This starts MySQL and automatically runs `init-scripts/eventPersistence.sql` to 
 
 The application includes a **File Ingest** service that watches a directory for new FITS files, processes them through the classification pipeline, and stores the results in the Event Persistence Service. This service starts automatically with the application but requires a valid watch directory.
 
-The key `pipeline:ingress:polling_location` controls which directory the File Ingest service monitors. The default points to a Google Drive path that may not exist on your system. To configure it:
+The key `pipeline:ingress:polling_location` controls which directory the File Ingest service monitors. The default is `~/fits-data`, which may not exist on your system. To configure it:
 
 1. Launch the application and open **File > Settings** (Windows/Linux) or **Preferences** (macOS).
 2. In the filter bar at the top of the Settings dialog, type **polling**.

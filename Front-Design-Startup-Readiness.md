@@ -38,6 +38,8 @@ Requirement 3 is bounded, not indefinite: `EventPersistence.db_connect()` retrie
 
 Any future startup `ipc://` bind (a new data channel, a second status channel for a distributed EPS node, etc.) must follow the same three steps.
 
+**A fourth step matters just as much:** every call site that reads the new key must pass an explicit default to `config.get(key, default)`, never call it bare. `eps:status_pub_endpoint` itself shipped without this and broke returning users whose on-disk config predated the key — `config.get(key)` silently returned `None` instead of the schema default, which defeated `any_startup_key_uses_ipc_scheme()`'s Windows-fallback detection. Fixed in commit `5f45921`; see [Front-Design-IPC-Fallback-Dialog](Front-Design-IPC-Fallback-Dialog) for the full writeup and the reference implementation (`IPCFallbackSupport.any_startup_key_uses_ipc_scheme()`, resolving via `config.get_metadata()[key]["default"]`).
+
 ## Why a dedicated status channel, not the log bus
 
 `eps.startup.status` is a distinct `EventEnvelope` type from `log.*` events — semantically unrelated to log forwarding, so it gets its own dedicated producer (`EPSStartupSignals`) and its own endpoint (`eps:status_pub_endpoint`), entirely separate from `ZMQEventLoggingHandler`'s log-forwarding socket (`event_handler:zmq_pub_endpoint`). This is a deliberate separation-of-concerns choice: the long-term direction for this project is running EPS across distributed nodes on separate machines, and coupling the status/health channel to the log channel (one socket, one endpoint, implicitly one machine) would work against that. Keeping them independent from day one costs nothing now and avoids untangling a shared transport later.
