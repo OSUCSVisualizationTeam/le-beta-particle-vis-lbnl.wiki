@@ -24,7 +24,8 @@ Stores isolated event data.
 -   **box_right:** Right coordinate of bounding box around cluster.
 -   **totalEnergy:** Sum of pixel values.
 -   **sigmaX / sigmaY:** Standard deviation of energy distribution.
--   **classification:** Classification of cluster
+-   **classification:** Aggregate particle-type label for the cluster, derived from the three per-model scores via `ParticleType.classify_particle()`.
+-   **cnn_classification / bdt_classification / nrg_classification:** Per-model confidence score (FLOAT) from the CNN, BDT, and NRG tritium classifiers respectively. `NULL` when a model was unavailable at classification time. See [Classification Design](<Classification-Design>).
 -   **pixelCount:** Total number of pixels in the cluster.
 
 ## Configuration Schema

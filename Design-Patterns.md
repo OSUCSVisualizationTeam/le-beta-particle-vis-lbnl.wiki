@@ -191,7 +191,7 @@ Key file:
 
 `InitializePolling` (`backend/InitializePolling.py`) uses the `watchdog` library's **Observer** pattern: a `watchdog.events.FileSystemEventHandler` subclass reacts to `on_created` filesystem events and pushes new file paths onto a `queue.Queue`. `PollingThread` drains that queue on a separate worker thread, forming a **Producer-Consumer** pipeline driven by filesystem events rather than polling intervals.
 
-For each file dequeued, `FileProcessing.process_file` (`backend/FileProcessing.py`) executes a **Linear Pipeline**: load FITS → store file metadata to EPS → iterate HDUs → threshold and label pixels → compute diffusion sigma → store each cluster to EPS. Failure at any step logs a warning and continues to the next file rather than stopping the pipeline.
+For each file dequeued, `FileProcessing.process_file` (`backend/FileProcessing.py`) executes a **Linear Pipeline**: load FITS → store file metadata to EPS → iterate HDUs → threshold and label pixels → compute diffusion sigma → classify (CNN/NRG/BDT, batched per HDU — see §19 below) → store each cluster to EPS with per-model scores in one round-trip. Failure at any step logs a warning and continues to the next file rather than stopping the pipeline.
 
 Key files:
 - `src/le_beta_vis/backend/InitializePolling.py`
@@ -277,6 +277,35 @@ Key file:
 
 ---
 
+## 19. LBNL Tritium Classifier Backend
+
+**Pattern: Strategy · Factory Function · Sidecar (companion metadata) · Bounded Thread Pool**
+
+`ClassifierService` (`common/ClassifierService.py`) is a **Strategy** ABC; `ClassifierServiceFactory` (`common/ClassifierServiceFactory.py`) is a config-driven **Factory Function** that switches between `MockClassifierService` (randomized scores) and `LBNLTritiumClassifierService` (real CNN/NRG/BDT inference) based on `classifier:service_backend` — mirroring `ClusterExtractorFactory` (§5).
+
+Each trained-weights artifact ships with a **Sidecar**: a `*.meta.json` companion file (`cnn.meta.json`, `nrg.meta.json`) recording the exact training-time preprocessing parameters (pixel-normalization ceiling, energy threshold, architecture dimensions). Inference reconstructs preprocessing from the sidecar rather than a runtime config key, so a given weights file can never silently drift from what it was actually trained with.
+
+`LBNLTritiumClassifierService` routes all model inference through one shared `ThreadPoolExecutor` (`classifier:inference_workers`, default 1) owned by the service instance — a **Bounded Thread Pool** that decouples ML inference concurrency from both file-ingestion concurrency (`pipeline:ingress:max_concurrent_files`) and the interactive dialog's calls, so every caller of one service instance is throttled uniformly.
+
+Key files:
+- `src/le_beta_vis/common/ClassifierService.py`
+- `src/le_beta_vis/common/ClassifierServiceFactory.py`
+- `src/le_beta_vis/common/LBNLTritiumClassifierService.py`
+- `src/le_beta_vis/common/MockClassifierService.py`
+
+---
+
+## 20. Batched Classification in the File Ingest Pipeline
+
+**Pattern: Scatter-Gather (batched inference)** — extends §12 File Ingest Pipeline
+
+`FileProcessing.cluster_fits()` collects every cluster detected in one HDU into a list, then calls `classify_cnn`/`classify_nrg`/`classify_bdt` once each against the whole list — one `model.predict()` per model, not per cluster (**Gather**) — before scattering the returned per-cluster scores back onto each `Cluster` object and deriving the aggregate `ParticleType` label. Classification happens in this same single pass, before any cluster reaches `ClusterStorageBuffer` — single-pass, not retroactive (ADR-0012): a cluster is never stored unclassified and updated later via `update_classification`.
+
+Key file:
+- `src/le_beta_vis/backend/FileProcessing.py`
+
+---
+
 ## Pattern Summary Index
 
 | Pattern | Where used |
@@ -284,7 +313,7 @@ Key file:
 | Model-View-ViewModel (MVVM) | All frontend screens |
 | Observer / Callback Registry | All ViewModel→View bindings; EventHandler |
 | Strategy (ABC + concrete variants) | ThumbnailLoaderService, ClusterExtractor, ClassifierService, ConfigurationService, PhysicsConversionManager, ExportStorageService, ClusterProvider, VizFilter |
-| Thread Pool | PrefetchingThumbnailLoaderService, ClusterCardRenderPipeline |
+| Thread Pool | PrefetchingThumbnailLoaderService, ClusterCardRenderPipeline, LBNLTritiumClassifierService (bounded inference pool) |
 | Active Object | EventDispatchQueue, ZMQEventHandlerSource, EPSRunner, PollingRunner |
 | Reactor (zmq.Poller loop) | EventPersistenceService, ZMQBasedClassifierServer |
 | Pipeline / Chain of Stages | RenderPipeline, HistoricalExportService, FileProcessing |
@@ -292,7 +321,7 @@ Key file:
 | Template Method | Fits2QPixmapConverter, ClusterExportService |
 | Adapter | ZMQEventHandlerClient/Source, ZMQBasedEventRepository, ZMQEventLoggingHandler |
 | Facade | ServicesManager |
-| Factory Function | ClusterExtractorFactory |
+| Factory Function | ClusterExtractorFactory, ClassifierServiceFactory |
 | Registry / Catalog | FilterRegistry, ActionRegistry |
 | Descriptor (metadata-driven UI) | FilterSpec / ParameterSpec |
 | Flyweight + lru_cache | ColormapLUT |
@@ -306,3 +335,5 @@ Key file:
 | Test Double / Mock | MockEventRepository, MockClassifierService, MockClusterExtractor |
 | Value Object / Factory Method | HistogramDataModel, EventEnvelope |
 | Observer (Watchdog) | InitializePolling (filesystem events) |
+| Sidecar (companion metadata) | LBNLTritiumClassifierService (`*.meta.json`) |
+| Scatter-Gather (batched inference) | FileProcessing.cluster_fits() |

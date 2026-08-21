@@ -11,6 +11,7 @@
 - [System Design (with diagrams)](<System Design (with diagrams)>)
 - [Frontend Design](<Frontend-Design>)
 - [Export Design](<Export-Design>)
+- [Classification Design](<Classification-Design>)
 - [Developer Setup & Project Conventions](<Developer Setup & Project Conventions>)
 - [Decision Log (short design notes)](<Decision Log (short design notes)>)
 - [Release Plan & Notes (milestones/demos)](<Release Plan & Notes (milestones - demos)>)

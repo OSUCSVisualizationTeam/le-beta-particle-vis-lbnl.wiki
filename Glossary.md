@@ -12,6 +12,10 @@ Project-specific terms and abbreviations.
 | **Asynchronous Execution** | Running long tasks (image processing) in background threads to keep the UI responsive. |
 | **CCD (Charge-Coupled Device)** | High-precision imaging sensor converting particle energy into pixel charge. |
 | **Classification** | Assigning a label (e.g., "tritium", "muon") to an event using ML models. |
+| **CNN / NRG / BDT Classifiers** | The three per-cluster tritium classifiers backing [Classification Design](Classification-Design): CNN is a raw-pixel Keras model; NRG is an Energy-Flow (Particle Flow Network) model over per-pixel energy+position point clouds — "energy-based," per `Cluster.py`'s own docstring; BDT is a `sklearn.GradientBoostingClassifier` over `[clusterEnergy, sigmaX, sigmaY]`, explicitly *not* a reproduction of a lab model since `mlccd_models` ships no boosted-tree implementation. |
+| **Classifier Backend** | The config-selected (`classifier:service_backend`) implementation swapped via `ClassifierServiceFactory`: `mock` (randomized scores) vs `lbnl_tritium` (real inference). |
+| **Meta Sidecar (`*.meta.json`)** | Companion file shipped alongside a trained classifier weights artifact, recording the exact training-time preprocessing parameters so inference reconstructs identical preprocessing instead of drifting from what the weights were actually trained with. |
+| **Unavailable Model** | A per-model failure state (`ClassifierService.unavailable_models()`) where a model failed to load; classifying a cluster against it returns `score=None` rather than raising, isolating one bad model from the rest of the pipeline. |
 | **Cluster / Event** | A connected group of pixels above a noise threshold, treated as a single particle interaction. |
 | **Cluster Card** | Per-cluster PNG produced by the export pipeline: plot panel, colorbar, metadata panel, and title for one cluster. Packaged under `cluster_cards/<id>.png` inside the export zip. |
 | **Compton Electron** | Background event from gamma ray scattering, producing a "squiggly" track. |
