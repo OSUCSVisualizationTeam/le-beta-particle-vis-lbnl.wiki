@@ -59,7 +59,7 @@ sequenceDiagram
             EPS-->>Buf: {"result": "success", "cluster_ids": [...]}
         end
     end
-    Note over Buf: Buffer is a context manager —<br/>__exit__ flushes any remainder on success
+    Note over Buf: Buffer is a context manager —<br/>leaving the with-block flushes any remainder on success
 ```
 
 A cluster is never stored unclassified and updated later — classification happens in the same pass, before the cluster ever reaches the buffer (ADR-0012, [Design Patterns](<Design-Patterns>) §20). Failure at any step (a bad file, a stability timeout, an EPS round-trip failure) is logged and the pipeline moves on to the next file rather than stopping.
