@@ -54,7 +54,7 @@ sequenceDiagram
         FP->>Cls: classify_cnn/nrg/bdt(batch) — one call per model, not per cluster
         Cls-->>FP: per-cluster confidence scores
         FP->>Buf: buffer.add(cluster) — for each cluster
-        opt buffer reaches eps:cluster_storage_buffer_size
+        opt buffer reaches its configured capacity
             Buf->>EPS: REQ cluster_ipc {"Action": "BulkStorage", "clusters": [...]}
             EPS-->>Buf: {"result": "success", "cluster_ids": [...]}
         end
