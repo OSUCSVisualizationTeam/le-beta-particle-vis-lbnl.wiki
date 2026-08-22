@@ -67,12 +67,20 @@ classDiagram
         +close()
     }
 
+    class PagedClusterRetrieval {
+        +paged_retrieve_clusters(conn, filter, default_limit, max_limit)
+    }
+
+    class BulkClusterInsert {
+        +bulk_insert_clusters(conn, clusters)
+    }
+
     ServicesManager *-- EPSRunner
     EPSRunner --> EventPersistence : constructs on daemon thread
     EPSRunner *-- EPSStartupSignals
     EventPersistence --> EPSStartupSignals : publish_status()
-    EventPersistence ..> "backend.PagedClusterRetrieval" : paged_retrieve_clusters()
-    EventPersistence ..> "backend.BulkClusterInsert" : bulk_insert_clusters()
+    EventPersistence ..> PagedClusterRetrieval : delegates PagedRetrieval
+    EventPersistence ..> BulkClusterInsert : delegates BulkStorage
 ```
 
 ## The Reactor loop
