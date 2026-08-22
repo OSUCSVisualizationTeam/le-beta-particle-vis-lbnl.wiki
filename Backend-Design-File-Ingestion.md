@@ -30,7 +30,7 @@ sequenceDiagram
     participant WD as watchdog Observer
     participant EH as EventHandler<br/>(FileSystemEventHandler)
     participant Q as file_queue
-    participant Loop as file_uploaded loop
+    participant Ing as file_uploaded loop
     participant Pool as ThreadPoolExecutor
     participant Stab as wait_for_file_stable
     participant FP as FileProcessing.process_file
@@ -41,8 +41,8 @@ sequenceDiagram
     FS-->>WD: file created / moved
     WD->>EH: on_created(event) / on_moved(event)
     EH->>Q: queue.put(path)
-    Loop->>Q: get(timeout=1)
-    Loop->>Pool: submit(_wait_and_process, path, ...)
+    Ing->>Q: get(timeout=1)
+    Ing->>Pool: submit(_wait_and_process, path, ...)
     Pool->>Stab: wait_for_file_stable(path, ...)
     Stab-->>Pool: True (size stopped changing)
     Pool->>FP: process_file(config, path, buffer_factory, classifier_service)
