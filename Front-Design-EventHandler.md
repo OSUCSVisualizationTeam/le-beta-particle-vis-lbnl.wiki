@@ -1,5 +1,9 @@
 # EventHandler — Push Messaging Infrastructure
 
+> This is shared infrastructure, not a frontend-only component — real backend producers (`EPSRunner`, via `EPSStartupSignals` and `ZMQEventLoggingHandler`) publish through this bus with no GUI dependency at all. It's filed under [Frontend Design](<Frontend-Design>) because that's where its primary consumers (Live Mode, log forwarding, startup readiness) are documented, and it's also linked from [Backend Design](<Backend-Design>)'s Shared Infrastructure table.
+>
+> **Naming collision:** `backend/InitializePolling.py` defines its own unrelated `class EventHandler(FileSystemEventHandler)` (watchdog's filesystem event handler, part of the [File Ingestion Pipeline](<Backend-Design-File-Ingestion>)). Same name, different subsystem — don't confuse the two when grepping the codebase.
+
 Transport-agnostic publish/subscribe mechanism used for backend → frontend push messages (classified clusters, log records, and — eventually — actionable prompts). Sits alongside the REQ/REP `ZMQBasedEventRepository`: that one answers queries; this one delivers events the frontend did not ask for.
 
 ## Why it exists

@@ -24,9 +24,14 @@ This wiki is the **single source of truth** for the project.
 - [Configuration Keys](<Configuration Keys>) - Full registry of configuration keys
 - [Risk Register & Mitigations](<Risk Register & Mitigations>)
 - [API Spec](<API Spec>) – endpoints/contracts, example requests/responses.
-- [Data Model & Schemas](<Data Model & Schemas>) – ERD, migrations strategy, seed data.
+- [Data Model & Schemas](<Data Model & Schemas>) – MySQL schema, ERD, core object model.
+- [System Design (with diagrams)](<System Design (with diagrams)>) – big picture, data flow, communication architecture.
 - [Frontend Design](<Frontend-Design>) – MVVM architecture, tools, and rendering pipeline.
+- [Backend Design](<Backend-Design>) – service orchestration, EPS, and shared infrastructure.
+- [Export Design](<Export-Design>) – historical export pipeline: HDF5, Cluster Card PNGs, cancellation.
 - [Classification Design](<Classification-Design>) – CNN/NRG/BDT tritium classifier subsystem, training tooling, and pipeline integration.
+- [Design Patterns](<Design-Patterns>) – pattern-by-pattern reference for every major subsystem.
+- [Architecture Decision Records (ADRs)](<Architecture-Decision-Records-(ADRs)>) – point-in-time architecture decisions.
 - [UI / UX](<UI - UX>) – wireframes, component library, accessibility checklist.
 - [Observability](<Observability>) – logging, metrics, tracing; what to check first when things break.
 - [Demo Scripts](<Demo Scripts>) – step-by-step flows for sprint demos & final presentation.

@@ -31,6 +31,7 @@ callbacks and marshal updates to the Qt main thread with
 | [Interactive Filter Stack](<Front-Design-Interactive-Filter-Stack>) | Runtime-editable filter chain with preset save/load (.rcfilt) |
 | [RawData Manipulation Toolbar](<Front-Design-RawDataManipulationToolbar>) | Tool-select and zoom buttons toolbar at the top of the view |
 | [HDU Visualization HUD](<Front-Design-HDU-Visualization-HUD>) | Transparent overlay layer for ROI rectangle, magnifier chrome, and annotation overlays |
+| [Raw Data Annotations](<Front-Design-Raw-Data-Annotations>) | Persistent cluster annotation overlays with classification badges (issue #69) |
 
 ### Raw Data Analysis — Extraction & Analysis
 
@@ -41,6 +42,7 @@ callbacks and marshal updates to the Qt main thread with
 | [Clustered Event Widget](<Front-Design-Clustered-Event-Widget>) | Cluster result listing with selection and action placeholders |
 | [ROI Energy Histogram](<Front-Design-ROI-Energy-Histogram>) | Tabbed sidebar with async ROI energy histogram and cluster analysis |
 | [Export for Training](<Front-Design-Export-For-Training>) | Label selected clusters with particle type and submit to EPS in one flow |
+| [LBNL Tritium Classification](<Front-Design-Tritium-Classification>) | CNN/NRG/BDT classification dialog, wired to real trained models (issue #54) |
 
 ### Historical Analysis
 
@@ -59,6 +61,8 @@ callbacks and marshal updates to the Qt main thread with
 | [ZMQ Event Repository](<Front-Design-ZMQ-Event-Repository>) | ZMQ client for communicating with the Event Persistence Service |
 | [EventHandler](<Front-Design-EventHandler>) | ZMQ push messaging infrastructure |
 | [ViewModel Interactions](<Front-Design-ViewModel-Interactions>) | MVVM coordination, async rendering, and placeholder code |
+| [IPC Fallback Dialog](<Front-Design-IPC-Fallback-Dialog>) | `tcp://` fallback for `ipc://` sockets when unsupported (Windows) |
+| [Startup Readiness](<Front-Design-Startup-Readiness>) | Splash screen gated on real EPS/database readiness signals |
 
 **See also:** [Configuration Manager](<Configuration-Manager>) for the YAML-backed
 service architecture, and [Configuration Keys](<Configuration-Keys>) for the full

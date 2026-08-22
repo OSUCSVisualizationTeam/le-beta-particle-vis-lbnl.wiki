@@ -183,6 +183,8 @@ Key files:
 Key file:
 - `src/le_beta_vis/backend/EventPersistenceService.py`
 
+**Full design:** [Backend-Design-Event-Persistence-Service](<Backend-Design-Event-Persistence-Service>)
+
 ---
 
 ## 12. File Ingest Pipeline
@@ -196,6 +198,8 @@ For each file dequeued, `FileProcessing.process_file` (`backend/FileProcessing.p
 Key files:
 - `src/le_beta_vis/backend/InitializePolling.py`
 - `src/le_beta_vis/backend/FileProcessing.py`
+
+**Full design:** [Backend-Design-File-Ingestion](<Backend-Design-File-Ingestion>)
 
 ---
 

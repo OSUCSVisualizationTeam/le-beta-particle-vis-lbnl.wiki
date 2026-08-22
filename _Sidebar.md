@@ -10,6 +10,7 @@
 - [Requirements & Scope](<Requirements & Scope>)
 - [System Design (with diagrams)](<System Design (with diagrams)>)
 - [Frontend Design](<Frontend-Design>)
+- [Backend Design](<Backend-Design>)
 - [Export Design](<Export-Design>)
 - [Classification Design](<Classification-Design>)
 - [Developer Setup & Project Conventions](<Developer Setup & Project Conventions>)
