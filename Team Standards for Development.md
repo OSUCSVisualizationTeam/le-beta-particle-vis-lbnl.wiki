@@ -104,6 +104,11 @@ A PR cannot merge if any CI step fails.
 
 > **Historical note:** CI previously used conda's `opencv` package (conda-forge), which links against a specific `libjxl` soname and broke at runtime when an unpinned `libjxl` drifted ahead of the indexed `opencv` build (`ImportError: libjxl.so.0.11: cannot open shared object file`; fixed at the time by pinning `libjxl=0.11.2` in `environment.yml`). This class of failure does not apply to the PyPI `opencv-python` wheel UV installs — it bundles its own dependencies. No pin is needed or present in `pyproject.toml`.
 
+### Regression/integration tests (`regression-integration.yml`)
+Runs on a schedule (Mondays 09:00 UTC, off-hours) plus `workflow_dispatch` for manual runs. Spins up a MySQL service, loads the EPS schema, and runs the real ViewModel → EPS → MySQL integration test (`tests/test_live_eps_mysql_roundtrip.py`, gated by `LBNLVIS_LIVE_TESTS=1`).
+
+If the **scheduled** run fails, the workflow automatically files a GitHub issue (labeled `regression-failure`, added to the "Visualization Team Sprint Planning" project) linking back to the failed run and commit, so the failure gets triaged instead of going unnoticed. It skips filing a duplicate if a `regression-failure` issue is already open. This auto-filing only triggers for the cron-scheduled run, not manual `workflow_dispatch` reruns.
+
 ### Cache invalidation
 CI caches UV's package cache via `astral-sh/setup-uv@v4`'s `enable-cache: true`, keyed on a hash of `uv.lock`. Editing `pyproject.toml`/`uv.lock` (via `uv lock`) busts the cache automatically — there is no manual cache-number to bump.
 
