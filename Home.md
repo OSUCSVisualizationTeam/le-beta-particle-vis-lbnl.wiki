@@ -34,6 +34,7 @@ This wiki is the **single source of truth** for the project.
 - [Architecture Decision Records (ADRs)](<Architecture-Decision-Records-(ADRs)>) – point-in-time architecture decisions.
 - [UI / UX](<UI - UX>) – wireframes, component library, accessibility checklist.
 - [Observability](<Observability>) – logging, metrics, tracing; what to check first when things break.
+- [Investigation Log](<Investigation-Log>) – debugging narratives for non-obvious bugs: confirmed root causes, and the dead ends ruled out along the way.
 - [Demo Scripts](<Demo Scripts>) – step-by-step flows for sprint demos & final presentation.
 - [Deployment Guide](<Deployment Guide>) – prod/staging setup, environment variables, provisioning steps.
 - [User Guide](<User Guide>) – user guide and walkthrough.
