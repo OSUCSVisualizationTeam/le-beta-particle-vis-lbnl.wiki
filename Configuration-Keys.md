@@ -37,7 +37,7 @@ This document serves as the authoritative registry for all configuration keys us
 | **gui:raw_analysis** | `auto_range_on_load` | Boolean | `false` | When true, automatically set the visualization range to the full data extent each time a new HDU is rendered. |
 | **gui:raw_analysis** | `box_select_border_width` | Integer | `2` | Border width (in pixels) for the box selection ROI rectangle. |
 | **gui:raw_analysis** | `box_select_color` | String | `#00BFFF` | CSS color for the box selection ROI rectangle border and fill. |
-| **gui:raw_analysis** | `cluster_extractor_method` | Enum (Str) | `lbnl_classical` | Backend algorithm for cluster extraction. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `general`. |
+| **gui:raw_analysis** | `cluster_extractor_method` | Enum (Str) | `lbnl_optimized` | Backend algorithm for cluster extraction. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `general`. `lbnl_classical` is unreliable on real data (see issue #247) and is no longer the default. |
 | **gui:raw_analysis** | `cluster_thumbnail_use_colormap` | Boolean | `true` | When enabled, cluster thumbnails use the active colormap via OpenCVBasedConverter instead of grayscale. |
 | **gui:raw_analysis** | `clustering_threshold` | Float | `4.0` | Signal-to-noise ratio (sigma multiplier) used for identifying event clusters. |
 | **gui:raw_analysis** | `clustering_timeout_seconds` | Integer | `300` | Maximum time (in seconds) before a running cluster extraction is aborted. A warning dialog is shown on timeout. |

@@ -230,27 +230,39 @@ and `timer.cancel()` stops the pending timer if it has not yet triggered.
 
 The active backend is selected via the `gui:raw_analysis:cluster_extractor_method`
 config key and instantiated by the factory in `ClusterExtractorFactory.py`.
+The default is `lbnl_optimized`; `lbnl_classical` is unreliable on real data
+(see issue #247) and, while still selectable, is no longer recommended.
 
 | Backend | Class | Method string | Output | Description |
 |---|---|---|---|---|
 | Mock | `MockClusterExtractor` | `mock` | Single event wrapping the entire ROI | Development stub with a configurable delay |
-| LBNL Classical | `LBNLClassicalClusterExtractor` | `lbnl_classical` | All qualifying clusters (brightest first) | Tritium-detection specific. Iteratively calls `mlccd_diffusion.help_functions.cluster_sigma`, extracts the brightest cluster, zeros it, and repeats until no signal remains. Populates `sigmaX`, `sigmaY`, `energy`, `pixelCount`. Reports progress. |
-| LBNL Optimized | `LBNLOptimizedClusterExtractor` | `lbnl_optimized` | All qualifying clusters | Tritium-detection specific. Original ported algorithm from `FileProcessing.py:cluster_fits`. Labels once, iterates all labels whose energy >= 1.0 keV. Populates `energy`, `pixelCount`. Reports progress. |
+| LBNL Classical | `LBNLClassicalClusterExtractor` | `lbnl_classical` | All qualifying clusters (brightest first) | Tritium-detection specific. Iteratively calls `mlccd_diffusion.help_functions.cluster_sigma`, extracts the brightest cluster, zeros it, and repeats until no signal remains. Populates `sigmaX`, `sigmaY`, `energy`, `pixelCount`. Reports progress. **Not the default** — see issue #247: known to be slow and, prior to its fix, under-detect real clusters. |
+| LBNL Optimized | `LBNLOptimizedClusterExtractor` | `lbnl_optimized` | All qualifying clusters | Tritium-detection specific. Original ported algorithm from `FileProcessing.py:cluster_fits`. Labels once, iterates all labels whose energy >= 1.0 keV. Populates `energy`, `pixelCount`. Reports progress. Default backend. |
 | General | `GeneralClusterExtractor` | `general` | All qualifying clusters | Domain-agnostic multi-cluster extractor. Uses `scipy.ndimage.find_objects` for efficient per-cluster slicing. Applies filters: min 5 pixels, min 1 keV energy, and optional `energyMinimum`/`energyMaximum` params. No `mlccd_diffusion` dependency. |
 
 ### LBNL Classical — Iterative Zero-and-Re-explore
 
 The Classical extractor iteratively discovers clusters by calling
-`cluster_sigma` on progressively zeroed data. After each cluster is found,
-its pixels are removed (set to zero) using the label mask so subsequent
-iterations skip it. Three independent safeguards prevent infinite looping:
+`cluster_sigma` on progressively zeroed data. After each cluster is found
+or discarded, its pixels are removed (set to zero) using the label mask so
+subsequent iterations move on. Two independent safeguards prevent infinite
+looping:
 
 1. **Iteration cap** — the initial `label(data > threshold)` returns
-   `num_features`; the loop runs at most that many times.
-2. **Energy termination** — `cluster_sigma` returning `energy == 0` means
-   no above-threshold signal remains.
-3. **Label-not-found** — if re-labeling finds no features or the brightest
-   label lookup returns `None`, the loop breaks.
+   `num_features`; the loop runs at most that many times, since every
+   iteration retires exactly one label (whether it produced a result or
+   was discarded).
+2. **No-signal termination** — the loop stops when re-labeling the working
+   data finds no above-threshold pixels at all (`num_features == 0` or the
+   brightest-label lookup returns `None`).
+
+`cluster_sigma` returning `energy == 0` means only that the brightest
+*remaining* cluster has fewer than `min_pixels_in_cluster` (5) pixels — a
+hot pixel or noise speck. That cluster is discarded (not added to results)
+but is still zeroed out, and extraction continues to the next-brightest
+cluster. (Prior to issue #247's fix, `energy == 0` was misread as "no
+signal left in the frame" and aborted the rest of the scan — the root
+cause of that issue's under-detection and row-truncation symptoms.)
 
 Zeroing uses the full label mask (all pixels belonging to the cluster), not
 the 10x10 display bounding box. This guarantees complete removal even when
@@ -265,16 +277,26 @@ sequenceDiagram
     loop iteration ≤ num_features
         CE->>CS: cluster_sigma(working_data)
         CS-->>CE: sigma_x, sigma_y, energy
-        alt energy == 0
+        CE->>CE: re-label, find brightest
+        alt no above-threshold pixels remain
             CE->>CE: break
         end
-        CE->>CE: re-label, find brightest
-        CE->>CE: build event, append
+        alt energy == 0 (cluster too small)
+            CE->>CE: discard (do not append)
+        else
+            CE->>CE: build event, append
+        end
         CE->>CE: zero label mask in working_data
         CE->>CE: report progress
     end
     CE->>CE: callback(results)
 ```
+
+Even after this fix, each iteration still calls the vendored `cluster_sigma`,
+which internally re-labels and `argmax`s the entire frame — the algorithm
+remains `O(num_clusters × frame_size)` and can be slow on very dense frames.
+This is why `lbnl_optimized` (single labeling pass, no per-cluster vendored
+call) is the default rather than `lbnl_classical`.
 
 ### Progress Reporting
 
@@ -327,7 +349,7 @@ sequenceDiagram
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `gui:raw_analysis:clustering_threshold` | Float | `4.0` | Sigma multiplier for the extraction threshold (`sigma * ped_width`) |
-| `gui:raw_analysis:cluster_extractor_method` | Enum (Str) | `lbnl_classical` | Backend algorithm. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `general`. Legacy value `optimal_classical` is accepted for backward compatibility. |
+| `gui:raw_analysis:cluster_extractor_method` | Enum (Str) | `lbnl_optimized` | Backend algorithm. Values: `mock`, `lbnl_classical`, `lbnl_optimized`, `general`. Legacy value `optimal_classical` is accepted for backward compatibility. |
 | `gui:raw_analysis:clustering_timeout_seconds` | Integer | `300` | Maximum time (in seconds) before a running extraction is aborted with a warning |
 | `global:physics:ped_width` | Integer | `1400` | Pedestal width (background noise level in ADU) |
 | `global:physics:kev_conversion` | Float | `1.02857e-5` | ADU-to-keV conversion factor |

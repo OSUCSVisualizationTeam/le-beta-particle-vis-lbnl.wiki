@@ -1,4 +1,4 @@
-_Owner: OSU Visualization Team | Last updated: 2026-08-31 | Status: Living document_
+_Owner: OSU Visualization Team | Last updated: 2026-09-14 | Status: Living document_
 
 # Investigation Log
 
@@ -69,3 +69,50 @@ the same silent omission.
    starts, and nothing repopulates it on completion — so `_selectionOverlays` is provably
    empty immediately after a fresh "Run Extraction", confirming the boxes visible before any
    manual selection could only be `_persistentOverlays` (the EPS-sourced ones).
+
+### Issue #247 — `LBNLClassicalClusterExtractor` unreliable on real data (under-detection, timeout, row truncation)
+
+**Reported symptom:** discovered as dead end #2 of #241's investigation, then confirmed and
+filed separately. Run directly against real FITS data, `LBNLClassicalClusterExtractor`
+under-detected clusters by 30-99% across most tested HDUs, timed out after 180s on one dense
+HDU (~1297 ground-truth clusters), and on 2 of 8 HDUs truncated its row coverage to a prefix
+of the frame — while `LBNLOptimizedClusterExtractor` and `GeneralClusterExtractor` matched
+ground truth (`FileProcessing._extract_hdu_clusters`) almost exactly on every HDU tested.
+
+**Confirmed root cause:** `LBNLClassicalClusterExtractor._extract_one`
+(`src/le_beta_vis/common/LBNLClassicalClusterExtractor.py`) iteratively calls the vendored
+`mlccd_diffusion.help_functions.cluster_sigma`, which always evaluates the cluster containing
+the single globally-brightest remaining pixel and returns `energy == 0` whenever that
+particular cluster has fewer than `min_pixels_in_cluster` (5) pixels — e.g. a hot pixel or a
+single-pixel noise speck. The wrapper treated `energy == 0` as "no signal left in the frame
+at all" and returned `None`, which `_run_impl`'s loop read as a signal to stop extracting —
+aborting the rest of the frame even though dimmer, larger, legitimate clusters remained
+unexamined. Since cluster order is by brightness (not spatial position), whichever iteration
+first hit a sub-5-pixel speck ended the scan there, explaining both the under-detection and
+the row-truncation (real clusters positioned later in the frame were simply never reached).
+
+Fixed by separating "this cluster didn't meet the pixel-count bar, discard it" from "no
+above-threshold signal remains anywhere" — the former now zeroes the speck out of the working
+data (so it isn't picked again) and continues scanning; only the latter (no labels left after
+re-labeling) stops the loop. See `_extract_one`'s updated docstring for the corrected
+contract, and `wiki/Front-Design-Cluster-Extraction.md` for the updated sequence diagram.
+
+**Residual risk, not fixed here:** each iteration still calls the vendored `cluster_sigma`,
+which internally re-labels and `argmax`s the *entire* frame — the algorithm remains
+`O(num_clusters × frame_size)`, and the correctness fix may *increase* iteration counts on
+dense frames (previously-truncated scans now run to completion), so the 180s-timeout risk is
+not resolved by this fix alone. `gui:raw_analysis:cluster_extractor_method`'s default was
+changed from `lbnl_classical` to `lbnl_optimized` (already proven to match ground truth, and
+architecturally single-pass/no per-cluster vendored call) so new and existing installs aren't
+defaulted into this risk. `lbnl_classical` remains selectable for anyone who explicitly wants
+it.
+
+**Dead end / separate finding, not fixed here:** `cluster_sigma` itself
+(`mlccd_diffusion.help_functions`) builds its coordinate meshgrids as
+`np.meshgrid(np.arange(ypixels), np.arange(xpixels), indexing='ij')` against image data
+shaped `(xpixels, ypixels)` — the axes are swapped relative to the data for non-square
+inputs. `_pad_to_square`'s zero-padding sidesteps the resulting shape-mismatch *crash*, but
+does not fix the underlying coordinate assignment inside the vendored function — `sigma_x`/
+`sigma_y` could still be silently swapped for non-square real ROIs even after padding. This
+lives in the vendored `mlccd_diffusion` package (not this repo), so per project convention it
+was filed as its own tracking issue rather than patched here — see #250.
